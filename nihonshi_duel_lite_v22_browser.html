@@ -1,0 +1,3538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>日本史デュエル・クロニクル TCG（全200種・PC＆スマホ完全対応版）</title>
+<script>
+// 複数のCDNからPeerJSを自動フォールバック読み込み（学校・会社Wi-Fiや一部CDNブロック対策）
+(function loadPeerJS() {
+  const cdns = [
+    "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
+    "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+  ];
+  let idx = 0;
+  function tryNext() {
+    if (typeof Peer !== "undefined") return;
+    if (idx >= cdns.length) return;
+    const s = document.createElement("script");
+    s.src = cdns[idx++];
+    s.async = false;
+    s.onerror = tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+})();
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #111; color: #f3f0e8; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* カットイン */
+  #cutin {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.45);
+  }
+  #cutin-box {
+    width: 100%; padding: 18px; text-align: center;
+    background: #b91c1c; border-top: 3px solid #fde047; border-bottom: 3px solid #fde047;
+  }
+  #cutin-title { font-size: 2.2rem; font-weight: 900; color: #fef08a; }
+  #cutin-sub { font-size: 1rem; color: #fff; font-weight: bold; margin-top: 4px; }
+
+  /* 攻撃対象選択モーダル */
+  #target-modal {
+    position: fixed; inset: 0; z-index: 800; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,0.75);
+  }
+  .modal-box {
+    background: #1f1a16; border: 2px solid #facc15; border-radius: 10px;
+    padding: 16px; width: 92%; max-width: 440px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .modal-box h3 { color: #facc15; font-size: 1.05rem; border-bottom: 1px solid #44403c; padding-bottom: 6px; }
+  .t-btn {
+    padding: 10px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; text-align: left;
+    border: 1px solid #78716c; background: #292524; color: #fff; font-size: 0.9rem;
+  }
+  .t-btn:hover { border-color: #fde047; background: #44403c; }
+  .t-btn.shield-opt { background: #7c2d12; border-color: #fb923c; }
+  .t-btn.unit-opt { background: #1e3a8a; border-color: #60a5fa; }
+
+  /* ホーム画面 */
+  #home-screen {
+    position: fixed; inset: 0; background: #181411; z-index: 100;
+    display: flex; flex-direction: column; padding: 12px; overflow-y: auto;
+  }
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: #241e19; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px;
+  }
+  .top-bar h1 { font-size: 1.25rem; color: #facc15; }
+  .wallet { display: flex; gap: 10px; font-size: 0.85rem; font-weight: bold; }
+  .pill { background: #33291e; border: 1px solid #eab308; color: #fef08a; padding: 4px 10px; border-radius: 14px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab-btn {
+    flex: 1; padding: 10px; background: #26201b; border: 1px solid #57534e; color: #a8a29e;
+    border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
+  }
+  .tab-btn.active { background: #78350f; border-color: #facc15; color: #fef08a; }
+
+  .panel { display: none; flex: 1; }
+  .panel.active { display: block; }
+
+  .box { background: #1f1a16; border: 1px solid #57534e; border-radius: 8px; padding: 14px; max-width: 720px; margin: 0 auto; }
+  .row { margin-bottom: 12px; }
+  .row label { display: block; font-size: 0.85rem; color: #facc15; font-weight: bold; margin-bottom: 4px; }
+  select, input, button { padding: 8px 10px; border-radius: 5px; border: 1px solid #57534e; background: #14110e; color: #fff; font-size: 0.9rem; }
+  select, input { width: 100%; }
+  .btn-go { background: #eab308; color: #111; font-weight: 900; border: none; width: 100%; padding: 12px; font-size: 1.05rem; cursor: pointer; }
+  .btn-go:hover { filter: brightness(1.1); }
+  .btn-sub { background: #1d4ed8; border-color: #60a5fa; cursor: pointer; font-weight: bold; }
+
+  /* デッキ編成 */
+  .builder-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; height: 76vh; }
+  .b-col { background: #1f1a16; border: 1px solid #57534e; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .filters { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+  .filters select, .filters input { width: auto; flex: 1; min-width: 85px; padding: 5px; font-size: 0.78rem; }
+  .pool-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; align-content: start; }
+  .deck-scroll { flex: 1; overflow-y: auto; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+  .d-row { display: flex; justify-content: space-between; align-items: center; background: #14110e; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; border: 1px solid #3f3f46; }
+
+  .slot-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .slot-btn {
+    flex: 1; padding: 5px 4px; font-size: 0.78rem; font-weight: bold; cursor: pointer;
+    background: #14110e; border: 1px solid #57534e; color: #a8a29e; border-radius: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .slot-btn.active { background: #78350f; border-color: #facc15; color: #fef08a; }
+
+  /* バトル画面（戦場風デザイン） */
+  #game-screen { display: none; flex: 1; height: 100vh; }
+  #board {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 8px;
+    background:
+      radial-gradient(ellipse at 50% 44%, rgba(234, 179, 8, 0.14) 0%, rgba(127, 29, 29, 0.18) 45%, rgba(12, 10, 9, 0.96) 100%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 10px),
+      repeating-linear-gradient(-45deg, rgba(234,179,8,0.02) 0px, rgba(234,179,8,0.02) 2px, transparent 2px, transparent 10px),
+      #1a1410;
+    box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.85);
+    position: relative; min-width: 0; overflow: visible;
+  }
+  /* 戦場の中央決戦ライン（陣幕・前線） */
+  #board::before {
+    content: "⚔ 決 戦 場 ⚔";
+    position: absolute; top: 43%; left: 155px; right: 16px; transform: translateY(-50%);
+    text-align: center; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6em;
+    color: rgba(250, 204, 21, 0.35);
+    border-top: 2px solid rgba(220, 38, 38, 0.45);
+    border-bottom: 2px solid rgba(220, 38, 38, 0.45);
+    background: linear-gradient(90deg, transparent, rgba(153, 27, 27, 0.25), transparent);
+    padding: 2px 0; pointer-events: none; z-index: 1;
+  }
+  #side { width: 325px; flex-shrink: 0; background: #1c1613; border-left: 2px solid #78350f; padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; z-index: 40; }
+
+  /* 陣幕風の戦場カード枠 */
+  #field-box {
+    position: absolute; top: 43%; left: 8px; transform: translateY(-50%);
+    background: linear-gradient(180deg, #31102f 0%, #1c1917 35%, #1c1917 100%);
+    border: 2px solid #eab308; border-top: 6px solid #7e22ce;
+    border-radius: 6px; padding: 6px 8px; width: 142px; z-index: 20; font-size: 0.72rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  }
+
+  .half { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; position: relative; z-index: 2; }
+  .half.opp {
+    height: 41%; padding-bottom: 6px;
+    background: linear-gradient(180deg, rgba(127, 29, 29, 0.16) 0%, transparent 100%);
+    border-radius: 8px 8px 0 0;
+  }
+  .half.self {
+    height: 59%; padding-top: 6px;
+    background: linear-gradient(0deg, rgba(30, 58, 138, 0.16) 0%, transparent 100%);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .sbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, #291d16, #1c1917);
+    border: 1px solid #57534e; padding: 4px 10px; border-radius: 5px; font-size: 0.76rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .zrow { display: flex; gap: 8px; align-items: center; padding-left: 148px; }
+  /* 城壁（シールド）を石垣・矢狭間風に */
+  .shields {
+    display: flex; gap: 4px;
+    background: linear-gradient(180deg, #292524, #1c1917);
+    padding: 4px 7px; border-radius: 6px; border: 1.5px solid #b45309;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.7);
+  }
+  .sh-icon {
+    width: 28px; height: 40px;
+    background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+    border: 1.5px solid #fef08a; border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; color: #fef08a; font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+
+  /* 兵糧・石高エリア（田畑・兵糧庫風） */
+  .mana-box {
+    flex: 1;
+    background: linear-gradient(180deg, rgba(20, 83, 45, 0.45), rgba(15, 36, 23, 0.8));
+    border: 1.5px solid #22c55e; border-radius: 6px; padding: 4px 8px;
+  }
+  .mana-top { display: flex; justify-content: space-between; font-size: 0.7rem; color: #86efac; font-weight: bold; margin-bottom: 3px; }
+  .mana-list { display: flex; gap: 4px; flex-wrap: wrap; min-height: 24px; align-items: center; }
+  .m-chip { background: #15803d; border: 1px solid #4ade80; color: #fff; font-size: 0.66rem; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+  .m-chip.tapped { background: #27272a; border-color: #52525b; color: #71717a; }
+
+  /* 前線バトルゾーン（陣地枠） */
+  .b-zone {
+    flex: 1; display: flex; gap: 10px; align-items: center; justify-content: center;
+    margin-left: 148px; padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px dashed rgba(234, 179, 8, 0.28);
+    border-radius: 8px;
+    overflow: visible; min-height: 122px;
+  }
+  /* 自軍手札ゾーン（選択・クリック時に実際の手札カードがその場で大きく拡大！） */
+  .h-zone {
+    display: flex; gap: 8px; align-items: flex-end; justify-content: center;
+    background: linear-gradient(180deg, rgba(28, 25, 23, 0.75), rgba(12, 10, 9, 0.95));
+    border: 1px solid #57534e;
+    padding: 10px 12px 8px; border-radius: 8px; min-height: 140px;
+    overflow: visible; position: relative; z-index: 25;
+  }
+
+  /* カードUI（種類別デザイン差別化：武将＝角型 / 呪文＝丸み＋二重枠 / 戦場＝金枠） */
+  .card {
+    width: 96px; height: 122px; border-radius: 6px; padding: 4px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 2px solid #78716c; background: #27272a; cursor: pointer; flex-shrink: 0; position: relative;
+    user-select: none; transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1), box-shadow 0.16s;
+  }
+  .card:hover { transform: translateY(-6px) scale(1.06); z-index: 35; }
+  .card.selected { border-color: #fde047 !important; box-shadow: 0 0 14px #facc15; transform: translateY(-8px) scale(1.08); z-index: 40; }
+
+  /* 実際の手札カードをクリック（選択）したときの大幅拡大表示！ */
+  .h-zone .card {
+    transform-origin: bottom center;
+  }
+  .h-zone .card:hover {
+    transform: translateY(-16px) scale(1.35);
+    z-index: 60;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+  }
+  .h-zone .card.selected {
+    transform: translateY(-28px) scale(1.85);
+    z-index: 80;
+    border-color: #fde047 !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.95), 0 0 18px rgba(250, 204, 21, 0.9);
+  }
+  .h-zone .card.selected .c-body {
+    font-size: 0.56rem;
+    line-height: 1.22;
+    overflow-y: auto;
+  }
+
+  /* 盤面の武将カードもクリック選択時に少し拡大して見やすく */
+  .b-zone .card.selected:not(.tapped) {
+    transform: translateY(-10px) scale(1.28);
+    z-index: 55;
+  }
+
+  .card.tapped { transform: rotate(90deg); margin: 0 14px; opacity: 0.82; }
+  .card.tapped:hover { transform: rotate(90deg) scale(1.12); z-index: 45; }
+  .card.sick::after { content: "酔"; position: absolute; top: 2px; right: 2px; background: #000; color: #fff; font-size: 0.55rem; padding: 1px 3px; border-radius: 2px; }
+
+  /* 呪文カード専用スタイル */
+  .card.type-呪文 {
+    border-radius: 16px;
+    border-style: double;
+    border-width: 3px;
+  }
+  /* 戦場カード専用スタイル */
+  .card.type-戦場 {
+    border-radius: 2px;
+    border-style: dashed;
+    border-width: 2.5px;
+  }
+
+  .civ-武家 { background: #4c0519; border-color: #f43f5e; }
+  .civ-朝廷 { background: #422006; border-color: #facc15; }
+  .civ-幕府 { background: #172554; border-color: #3b82f6; }
+  .civ-寺社 { background: #2e1065; border-color: #a855f7; }
+  .civ-農民 { background: #052e16; border-color: #22c55e; }
+
+  .c-head { display: flex; align-items: center; gap: 3px; font-size: 0.62rem; font-weight: bold; }
+  .c-cost { background: #eab308; color: #000; border-radius: 50%; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.65rem; }
+  .c-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+  .c-meta { font-size: 0.52rem; color: #fde047; display: flex; justify-content: space-between; background: rgba(0,0,0,0.45); padding: 1px 3px; border-radius: 3px; }
+  .c-body { flex: 1; background: #f5f5f4; color: #1c1917; border-radius: 3px; padding: 2px 3px; font-size: 0.5rem; line-height: 1.15; overflow: hidden; margin: 2px 0; }
+  .card.type-呪文 .c-body { background: #eef2ff; border: 1px solid #818cf8; }
+  .card.type-戦場 .c-body { background: #fefce8; border: 1px solid #eab308; }
+
+  .c-kw { color: #b91c1c; font-weight: bold; }
+  .c-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.54rem; font-weight: bold; }
+  .badge-type { padding: 0 3px; border-radius: 2px; color: #fff; }
+  .bt-武将 { background: #991b1b; }
+  .bt-呪文 { background: #4338ca; }
+  .bt-戦場 { background: #a16207; }
+  .c-pow { background: #18181b; color: #fef08a; padding: 0 4px; border-radius: 3px; font-weight: bold; border: 1px solid #ca8a04; }
+
+  /* 拡大カードプレビュー（右パネル上部） */
+  .s-box { background: #14110e; border: 1px solid #3f3f46; border-radius: 6px; padding: 7px; }
+  .s-box h3 { font-size: 0.8rem; color: #facc15; margin-bottom: 5px; border-bottom: 1px solid #3f3f46; padding-bottom: 2px; }
+  #zoom-wrap { display: flex; justify-content: center; margin-bottom: 6px; }
+  .zoom-card {
+    width: 100%; max-width: 280px; min-height: 185px; border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border: 3px solid #78716c; background: #27272a; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+  }
+  .zoom-card.type-呪文 { border-radius: 22px; border-style: double; border-width: 4px; }
+  .zoom-card.type-戦場 { border-radius: 4px; border-style: dashed; border-width: 3px; }
+  .z-head { display: flex; align-items: center; gap: 8px; }
+  .z-cost {
+    background: #eab308; color: #000; border-radius: 50%; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.95rem; flex-shrink: 0;
+  }
+  .z-title { font-size: 1.05rem; font-weight: 900; color: #fff; line-height: 1.2; }
+  .z-sub {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,0.45); padding: 3px 8px; border-radius: 4px; font-size: 0.76rem; color: #fde047; margin: 5px 0;
+  }
+  .z-abil {
+    background: #fafaf9; color: #1c1917; border-radius: 6px; padding: 8px;
+    font-size: 0.84rem; line-height: 1.4; font-weight: 500; min-height: 62px;
+  }
+  .zoom-card.type-呪文 .z-abil { background: #eef2ff; border: 1.5px solid #6366f1; }
+  .zoom-card.type-戦場 .z-abil { background: #fefce8; border: 1.5px solid #eab308; }
+  .z-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.8rem; font-weight: bold; }
+  .z-pow { background: #18181b; color: #fef08a; padding: 2px 8px; border-radius: 4px; border: 1.5px solid #eab308; font-size: 0.9rem; }
+
+  .act-btns { display: flex; flex-direction: column; gap: 4px; }
+  .act-btns button { width: 100%; padding: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .act-btns button:disabled { opacity: 0.35; cursor: not-allowed; }
+  #log-box { flex: 1; overflow-y: auto; font-size: 0.72rem; line-height: 1.35; max-height: 145px; }
+  .log-line { border-bottom: 1px solid #27272a; padding: 2px 0; }
+
+  /* 同じPC（ホットシート）交代幕 */
+  #pass-modal {
+    position: fixed; inset: 0; z-index: 950; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(10, 8, 6, 0.96); backdrop-filter: blur(6px);
+  }
+  .pass-box {
+    background: #1f1a16; border: 2px solid #eab308; border-radius: 12px;
+    padding: 28px 24px; text-align: center; max-width: 440px; width: 90%;
+    box-shadow: 0 0 40px rgba(234, 179, 8, 0.25);
+  }
+  .pass-box h2 { color: #facc15; font-size: 1.5rem; margin-bottom: 10px; }
+  .pass-box p { color: #d6d3d1; font-size: 0.92rem; line-height: 1.5; margin-bottom: 18px; }
+
+  /* フレンド対戦設定パネル */
+  .friend-box {
+    background: #161310; border: 1.5px solid #3b82f6; border-radius: 8px;
+    padding: 10px; margin-bottom: 12px; display: none; flex-direction: column; gap: 8px;
+  }
+  .code-row { display: flex; gap: 6px; align-items: center; }
+  .code-disp {
+    flex: 1; background: #09090b; border: 1px dashed #facc15; color: #fef08a;
+    padding: 7px 10px; border-radius: 5px; font-family: monospace; font-size: 0.92rem; font-weight: bold;
+    user-select: all; overflow-x: auto; white-space: nowrap;
+  }
+  .net-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: bold;
+    background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; margin-left: 6px;
+  }
+
+  /* スマホ用モバイルUIパーツ（PCでは非表示） */
+  #mobile-bar { display: none; }
+  #mobile-drawer-btn { display: none; }
+  .mobile-close-side { display: none; }
+
+  /* タッチ操作の快適化 */
+  button, .card, .m-chip, .tab-btn, .slot-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ==========================================
+     スマホ・タブレット縦画面レスポンシブ対応 (<= 820px)
+     ========================================== */
+  @media (max-width: 820px) {
+    body { height: 100dvh; overflow: hidden; }
+
+    /* ホーム画面 */
+    #home-screen { padding: 8px; padding-bottom: 24px; }
+    .top-bar { padding: 8px 10px; }
+    .top-bar h1 { font-size: 1rem; }
+    .wallet { font-size: 0.76rem; gap: 6px; }
+    .pill { padding: 3px 8px; }
+    .tab-btn { padding: 8px 6px; font-size: 0.82rem; }
+    .box { padding: 10px; }
+
+    /* オンライン対戦の2カラムを縦積み1カラムへ */
+    #online-friend-box > div[style*="grid-template-columns"] {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* デッキ編成画面を縦積みレイアウトへ */
+    .builder-wrap {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1.15fr 1fr;
+      height: calc(100dvh - 115px);
+      gap: 6px;
+    }
+    .b-col { padding: 6px; }
+    .pool-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
+    .pool-grid .card { width: 100%; height: 106px; }
+
+    /* バトル画面（ボード全画面＋下部固定コマンドバー＋右パネルはスライドドロワー化） */
+    #game-screen {
+      flex-direction: column;
+      height: 100dvh;
+      position: relative;
+    }
+    #board {
+      flex: 1;
+      padding: 4px 4px 2px;
+      overflow: hidden;
+    }
+    #board::before {
+      top: 41%;
+      left: 96px;
+      right: 6px;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+    }
+
+    /* 本陣・戦場ボックスをコンパクトに左端へ配置 */
+    #field-box {
+      top: 41%;
+      left: 4px;
+      width: 88px;
+      padding: 4px 5px;
+      font-size: 0.62rem;
+    }
+    #ui-field-desc { display: none; }
+
+    .half.opp { height: 39%; padding-bottom: 2px; }
+    .half.self { height: 61%; padding-top: 2px; }
+
+    .sbar {
+      padding: 3px 6px;
+      font-size: 0.68rem;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .zrow {
+      padding-left: 92px;
+      gap: 4px;
+    }
+    .shields { padding: 2px 4px; gap: 2px; }
+    .sh-icon { width: 18px; height: 26px; font-size: 0.65rem; }
+
+    .mana-box { padding: 2px 5px; }
+    .mana-top { font-size: 0.62rem; margin-bottom: 1px; }
+    .mana-list { min-height: 18px; gap: 2px; max-height: 36px; overflow-y: auto; }
+    .m-chip { font-size: 0.58rem; padding: 1px 4px; }
+
+    /* バトルゾーン（横スクロール対応でカードが重ならない） */
+    .b-zone {
+      margin-left: 92px;
+      padding: 2px 6px;
+      gap: 6px;
+      min-height: 92px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+    .b-zone::-webkit-scrollbar, .h-zone::-webkit-scrollbar { height: 3px; }
+
+    /* 手札ゾーン（横スクロール＆タップ拡大） */
+    .h-zone {
+      padding: 6px 8px 4px;
+      min-height: 108px;
+      gap: 5px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    /* スマホ用カードサイズ調整 */
+    .card {
+      width: 76px;
+      height: 98px;
+      padding: 3px;
+    }
+    .c-head { font-size: 0.56rem; }
+    .c-cost { width: 12px; height: 12px; font-size: 0.58rem; }
+    .c-meta { font-size: 0.46rem; }
+    .c-body { font-size: 0.45rem; line-height: 1.1; }
+    .c-foot { font-size: 0.48rem; }
+
+    .card.tapped { margin: 0 10px; }
+    .h-zone .card:hover { transform: none; }
+    .h-zone .card.selected {
+      transform: translateY(-14px) scale(1.38);
+      z-index: 80;
+    }
+    .b-zone .card.selected:not(.tapped) {
+      transform: translateY(-6px) scale(1.16);
+      z-index: 55;
+    }
+
+    /* スマホ専用：画面下部の固定アクションバー */
+    #mobile-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #1c1613;
+      border-top: 2px solid #eab308;
+      padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+      z-index: 70;
+      flex-shrink: 0;
+    }
+    #mobile-bar button {
+      padding: 8px 2px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      border-radius: 6px;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #mobile-bar button:disabled { opacity: 0.35; }
+
+    /* 右サイドパネル（拡大詳細＆ログ）をスマホではオーバーレイドロワー化 */
+    #side {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 300;
+      display: none;
+      padding: 12px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    #side.mobile-open { display: flex; }
+    .mobile-close-side {
+      display: block;
+      background: #b91c1c;
+      color: #fff;
+      font-weight: 900;
+      border: 1px solid #fca5a5;
+      padding: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    /* PC用サイドバー内のコマンド枠はスマホでは非表示（下部バーに集約） */
+    #side-cmd-box { display: none; }
+    #log-box { max-height: 32vh; font-size: 0.8rem; }
+
+    /* 選択中カードの一行ミニステータスバー（スマホ用） */
+    #mobile-inspect-strip {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #292218;
+      border-top: 1px solid #78350f;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      color: #fef08a;
+      flex-shrink: 0;
+    }
+  }
+
+  /* 汎用カード詳細モーダル（ホーム・デッキ編成・デッキ中身確認用） */
+  #card-detail-modal, #result-modal {
+    position: fixed; inset: 0; z-index: 980; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,0.82);
+  }
+  .result-box {
+    background: #1f1a16; border: 2px solid #facc15; border-radius: 12px;
+    padding: 24px 20px; width: 92%; max-width: 420px; text-align: center;
+    display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 35px rgba(250,204,21,0.35);
+  }
+  .result-box h2 { font-size: 1.7rem; color: #facc15; }
+  .result-box p { font-size: 0.92rem; color: #e7e5e4; line-height: 1.5; }
+  .btn-home-nav {
+    background: #44403c; border: 1px solid #a8a29e; color: #fef08a;
+    padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; cursor: pointer;
+  }
+  .btn-home-nav:hover { background: #57534e; }
+  .deck-preview-btn {
+    background: #1e3a8a; border: 1px solid #60a5fa; color: #dbeafe;
+    padding: 4px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; cursor: pointer;
+  }
+
+
+  /* カード内SVGイラスト領域 */
+  .c-art {
+    height: 36px; border-radius: 3px; margin: 1px 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.22), rgba(0,0,0,0.65));
+    border: 1px solid rgba(255,255,255,0.18); flex-shrink: 0;
+  }
+  .c-art svg { width: 100%; height: 100%; display: block; }
+  .h-zone .card.selected .c-art { height: 42px; }
+  @media (max-width: 820px) {
+    .c-art { height: 26px; }
+  }
+
+  /* 拡大プレビュー用イラスト枠 */
+  .z-art {
+    width: 100%; height: 112px; border-radius: 6px; margin-bottom: 6px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.25), rgba(0,0,0,0.72));
+    border: 1.5px solid rgba(250,204,21,0.45);
+    box-shadow: inset 0 0 16px rgba(0,0,0,0.65);
+  }
+  .z-art svg { width: 100%; height: 100%; display: block; }
+
+</style>
+</head>
+<body>
+
+<div id="cutin">
+  <div id="cutin-box">
+    <div id="cutin-title">SHIELD BREAK!!</div>
+    <div id="cutin-sub">城壁を破壊！</div>
+  </div>
+</div>
+
+<!-- 攻撃対象選択モーダル -->
+<div id="target-modal">
+  <div class="modal-box">
+    <h3 id="t-modal-title">🎯 攻撃対象を選択してください</h3>
+    <div id="t-modal-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <button style="background:#374151; margin-top:4px; cursor:pointer;" onclick="closeTargetModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 墓地閲覧モーダル -->
+<div id="grave-modal" style="position:fixed; inset:0; z-index:850; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.8);">
+  <div class="modal-box" style="max-width:680px; max-height:82vh;">
+    <h3 id="g-modal-title">🪦 墓地一覧</h3>
+    <div id="g-modal-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(105px, 1fr)); gap:8px; overflow-y:auto; padding:6px; min-height:140px; max-height:58vh; background:#14110e; border-radius:6px; border:1px solid #44403c;"></div>
+    <div style="font-size:0.75rem; color:#a8a29e;">※カードをクリックすると右上の拡大プレビュー＆史実を確認できます</div>
+    <button style="background:#374151; cursor:pointer;" onclick="closeGraveModal()">閉じる</button>
+  </div>
+</div>
+
+<!-- 同じPC対戦（2P交代）画面隠し幕 -->
+<div id="pass-modal">
+  <div class="pass-box">
+    <h2 id="pass-title">🔄 プレイヤー交代</h2>
+    <p id="pass-desc">手札が見えないように画面を交代してください。</p>
+    <button class="btn-go" onclick="confirmPassTurn()">準備完了（手札を表示してターン開始）</button>
+  </div>
+</div>
+
+
+<!-- カード詳細モーダル（ホーム・デッキ編成共通） -->
+<div id="card-detail-modal" onclick="if(event.target.id==='card-detail-modal')closeCardDetailModal()">
+  <div class="modal-box" style="max-width:360px;">
+    <h3 id="cd-modal-title">📜 カード詳細＆史実</h3>
+    <div style="display:flex; justify-content:center;">
+      <div class="zoom-card" id="cd-zoom-box" style="width:100%;">
+        <div class="z-head">
+          <div class="z-cost" id="cd-cost">-</div>
+          <div class="z-title" id="cd-name">-</div>
+        </div>
+        <div class="z-sub">
+          <span id="cd-era-civ">-</span>
+          <span id="cd-type-rar">-</span>
+        </div>
+        <div class="z-art" id="cd-art"></div>
+        <div class="z-abil" id="cd-abil">-</div>
+        <div class="z-foot">
+          <span id="cd-kw" style="color:#fde047; font-size:0.75rem;">-</span>
+          <span class="z-pow" id="cd-pow" style="display:none;">0</span>
+        </div>
+      </div>
+    </div>
+    <div id="cd-hist" style="font-size:0.78rem; color:#d6d3d1; border-left:3px solid #eab308; padding-left:8px; line-height:1.45;"></div>
+    <div id="cd-actions" style="display:flex; gap:6px;"></div>
+    <button style="background:#374151; cursor:pointer; font-weight:bold;" onclick="closeCardDetailModal()">閉じる</button>
+  </div>
+</div>
+
+<!-- 対戦終了リザルトモーダル（もう一度遊ぶ / メニューへ戻る） -->
+<div id="result-modal">
+  <div class="result-box">
+    <h2 id="res-title">🏆 勝利！</h2>
+    <p id="res-reason">決着理由</p>
+    <button class="btn-go" id="res-rematch-btn" onclick="rematchBattle()">🔄 同じ設定でもう一度遊ぶ</button>
+    <button style="background:#1d4ed8; border-color:#60a5fa; padding:10px; font-weight:bold; cursor:pointer;" onclick="returnToMenu(true)">🏠 メニュー画面に戻る</button>
+  </div>
+</div>
+
+<!-- ホーム画面 -->
+<div id="home-screen">
+  <div class="top-bar">
+    <h1>⚔️ 日本史デュエル・クロニクル（全200種・呪文＆逆転札収録）</h1>
+    <div class="wallet">
+      <span class="pill">📜 武将・呪文・戦場 全200種開放</span>
+      <span class="pill">🏆 勝利数: <span id="ui-wins">0</span>勝</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('battle')">⚔️ 1. 合戦に出陣</button>
+    <button class="tab-btn" onclick="openTab('builder')">🛠️ 2. 自由デッキ編成（マイデッキ3枠）</button>
+  </div>
+
+  <!-- タブ1：合戦 -->
+  <div id="tab-battle" class="panel active">
+    <div class="box">
+      <div class="row">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label style="margin-bottom:0;">あなたのデッキ（40枚）</label>
+          <button type="button" class="deck-preview-btn" onclick="openDeckInspectModal('sel-p1-deck')">👁️ デッキ中身を見る</button>
+        </div>
+        <select id="sel-p1-deck">
+          <option value="custom_0" id="opt-custom-0">★ マイデッキ1（40枚）</option>
+          <option value="custom_1" id="opt-custom-1">★ マイデッキ2（40枚）</option>
+          <option value="custom_2" id="opt-custom-2">★ マイデッキ3（40枚）</option>
+          <option value="sengoku">① 構築済み：戦国・覇王デッキ（武将＆火力呪文）</option>
+          <option value="edo">② 構築済み：江戸・太平デッキ（守護＆石高加速）</option>
+          <option value="genpei">③ 構築済み：源平・鎌倉デッキ（バウンス＆ドロー）</option>
+          <option value="bakumatsu">④ 構築済み：幕末・維新デッキ（奇襲＆一発逆転呪文）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>対戦相手（CPU ／ フレンド対戦）</label>
+        <select id="sel-cpu-deck" onchange="onModeChange()">
+          <optgroup label="👥 フレンド対戦（対人戦）">
+            <option value="friend_local">🖥️ 同じPCでフレンド対戦（交互に交代・手札隠し幕付き）</option>
+            <option value="friend_online">🌐 異なるPCでフレンド対戦（オンライン合言葉通信）</option>
+          </optgroup>
+          <optgroup label="🤖 CPU対戦（全200種から出陣）">
+            <option value="all" selected>🎲 CPU：全時代ミックス（200種ランダム）</option>
+            <option value="ancient">🏺 CPU：古代・飛鳥奈良テーマ（卑弥呼・聖徳太子・大仏開眼）</option>
+            <option value="heian">👘 CPU：平安・鎌倉室町テーマ（紫式部・源義経・神風の暴風）</option>
+            <option value="sengoku">🔥 CPU：戦国・安土桃山テーマ（織田信長・武田信玄・本能寺の業火）</option>
+            <option value="edo">🏯 CPU：江戸・太平テーマ（徳川家康・徳川吉宗・大政奉還）</option>
+            <option value="modern">🚂 CPU：幕末・明治〜昭和テーマ（坂本龍馬・西郷隆盛・廃藩置県）</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- 同じPC対戦用：2Pデッキ選択 -->
+      <div id="local-friend-box" class="friend-box" style="border-color:#22c55e;">
+        <div style="font-size:0.82rem; color:#86efac; font-weight:bold;">🖥️ 同じPCで2人対戦（ターン終了時に手札を隠す交代画面が出ます）</div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label style="font-size:0.78rem; color:#fde047; margin-bottom:0;">プレイヤー2（後攻）のデッキ</label>
+            <button type="button" class="deck-preview-btn" onclick="openDeckInspectModal('sel-p2-deck')">👁️ 中身を見る</button>
+          </div>
+          <select id="sel-p2-deck">
+            <option value="custom_1">★ マイデッキ2（40枚）</option>
+            <option value="custom_0">★ マイデッキ1（40枚）</option>
+            <option value="custom_2">★ マイデッキ3（40枚）</option>
+            <option value="edo">② 構築済み：江戸・太平デッキ（守護＆石高加速）</option>
+            <option value="sengoku">① 構築済み：戦国・覇王デッキ（武将＆火力呪文）</option>
+            <option value="genpei">③ 構築済み：源平・鎌倉デッキ（バウンス＆ドロー）</option>
+            <option value="bakumatsu">④ 構築済み：幕末・維新デッキ（奇襲＆一発逆転呪文）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 異なるスマホ・PC対戦用：オンライン部屋作成＆参加 -->
+      <div id="online-friend-box" class="friend-box">
+        <div style="font-size:0.85rem; color:#93c5fd; font-weight:bold;">📱 異なるスマホ・PC同士でリアルタイム通信対戦</div>
+
+        <!-- ① 一番繋がりやすい：6桁合言葉リアルタイム通信（4G/5G/Wi-Fi全対応） -->
+        <div style="background:#0f172a; border:2px solid #38bdf8; border-radius:8px; padding:10px;">
+          <div style="font-size:0.82rem; color:#7dd3fc; font-weight:bold; margin-bottom:4px;">① 6桁合言葉で対戦（スマホ4G/5G・Wi-Fi両対応・推奨）</div>
+          <div style="font-size:0.74rem; color:#cbd5e1; margin-bottom:8px; line-height:1.4;">
+            2人で決めた<strong>同じ合言葉（例：778899）</strong>を入力し、片方が「先攻で待機」、もう片方が「後攻で参加」を押してください。<br>
+            <span style="color:#fde047;">※注意：HTMLファイルをLINEやAirDropで送って「プレビュー画面」のまま開くと通信が制限されます。必ず<strong>Safari / Chromeブラウザ</strong>で開いてください。</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="relay-room-code" placeholder="合言葉を入力（例: 778899）" style="flex:1; min-width:160px; padding:8px 10px; font-size:0.9rem;">
+            <button class="btn-sub" style="flex:1; min-width:120px; padding:9px 10px; font-size:0.84rem; background:#0284c7;" onclick="startRelayHost()">先攻(1P)で待機</button>
+            <button class="btn-go" style="flex:1; min-width:120px; padding:9px 10px; font-size:0.84rem;" onclick="startRelayGuest()">後攻(2P)で参加</button>
+          </div>
+        </div>
+
+        <div id="net-monitor" style="background:#09090b; border:2px solid #eab308; border-radius:8px; padding:10px 12px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <span id="net-lamp" style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#eab308; box-shadow:0 0 8px #eab308;"></span>
+            <strong id="net-step-title" style="font-size:0.88rem; color:#fef08a;">STEP 1：2人で同じ合言葉を入れて待機・参加を押してください</strong>
+          </div>
+          <div id="net-status" style="font-size:0.78rem; color:#e5e7eb; line-height:1.4;">状態：待機中</div>
+        </div>
+
+        <!-- ② 予備：招待コード方式（PeerJS P2P） -->
+        <details style="background:#1c1917; border:1px solid #57534e; border-radius:6px; padding:8px;">
+          <summary style="font-size:0.78rem; color:#facc15; font-weight:bold; cursor:pointer;">② 予備：招待コード発行方式で繋ぐ（クリックで開く）</summary>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <div style="background:#1f1a16; padding:8px; border-radius:6px; border:1px solid #57534e;">
+              <div style="font-size:0.76rem; color:#facc15; font-weight:bold; margin-bottom:4px;">部屋を作る（先攻・ホスト）</div>
+              <button class="btn-sub" style="width:100%; padding:6px; font-size:0.78rem;" onclick="hostOnlineRoom()">招待コード発行</button>
+              <div class="code-row" style="margin-top:6px;">
+                <div class="code-disp" id="my-peer-id">未発行</div>
+                <button style="padding:5px 8px; font-size:0.74rem; cursor:pointer;" onclick="copyPeerId()">コピー</button>
+              </div>
+            </div>
+            <div style="background:#1f1a16; padding:8px; border-radius:6px; border:1px solid #57534e;">
+              <div style="font-size:0.76rem; color:#facc15; font-weight:bold; margin-bottom:4px;">部屋に入る（後攻・ゲスト）</div>
+              <input type="text" id="join-peer-id" placeholder="招待コード貼付..." style="padding:5px 7px; font-size:0.78rem; margin-bottom:6px;">
+              <button class="btn-go" style="padding:6px; font-size:0.78rem;" onclick="joinOnlineRoom()">コードで接続</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 外部CDNがブロックされる環境（アプリ内プレビュー・学校Wi-Fi等）用の標準WebRTC直結モード -->
+        <details id="direct-rtc-box" style="background:#1c1917; border:1px solid #78716c; border-radius:6px; padding:8px; margin-top:4px;">
+          <summary style="font-size:0.78rem; color:#86efac; font-weight:bold; cursor:pointer;">🔧 招待コードが発行できない環境用：外部通信ライブラリ不要・直接接続モード（クリックで開く）</summary>
+          <div style="font-size:0.73rem; color:#d6d3d1; margin:6px 0; line-height:1.4;">
+            アプリ内ブラウザや制限付きWi-Fi等で外部スクリプトが遮断される場合でも、ブラウザ標準のP2P機能だけで100%対戦できます（LINEやチャットで「招待パス」と「応答パス」を1回ずつコピペして交換します）。
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div style="background:#14110e; padding:7px; border-radius:5px; border:1px solid #44403c;">
+              <div style="font-size:0.75rem; color:#facc15; font-weight:bold; margin-bottom:4px;">【先攻ホスト】手順1→3</div>
+              <button class="btn-sub" style="width:100%; padding:5px; font-size:0.75rem; margin-bottom:4px;" onclick="rtcCreateOffer()">1. 招待パスを作成</button>
+              <div style="display:flex; gap:4px; margin-bottom:5px;">
+                <input type="text" id="rtc-offer-out" readonly placeholder="ここに招待パスが出ます" style="padding:4px; font-size:0.72rem;">
+                <button style="padding:4px 7px; font-size:0.72rem; cursor:pointer;" onclick="copyInputVal('rtc-offer-out')">コピー</button>
+              </div>
+              <input type="text" id="rtc-answer-in" placeholder="3. ゲストの応答パスを貼付" style="padding:4px; font-size:0.72rem; margin-bottom:4px;">
+              <button class="btn-go" style="padding:5px; font-size:0.75rem;" onclick="rtcAcceptAnswer()">3. 接続確定して開始</button>
+            </div>
+            <div style="background:#14110e; padding:7px; border-radius:5px; border:1px solid #44403c;">
+              <div style="font-size:0.75rem; color:#facc15; font-weight:bold; margin-bottom:4px;">【後攻ゲスト】手順2</div>
+              <input type="text" id="rtc-offer-in" placeholder="2. ホストの招待パスを貼付" style="padding:4px; font-size:0.72rem; margin-bottom:4px;">
+              <button class="btn-sub" style="width:100%; padding:5px; font-size:0.75rem; margin-bottom:4px;" onclick="rtcCreateAnswer()">2. 応答パスを作成</button>
+              <div style="display:flex; gap:4px;">
+                <input type="text" id="rtc-answer-out" readonly placeholder="出た応答パスをホストへ送る" style="padding:4px; font-size:0.72rem;">
+                <button style="padding:4px 7px; font-size:0.72rem; cursor:pointer;" onclick="copyInputVal('rtc-answer-out')">コピー</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div style="background:#292218; border:1px solid #78350f; padding:8px; border-radius:6px; font-size:0.8rem; color:#fde047; margin-bottom:12px;">
+        💡 <strong>対戦モード対応：</strong>CPU戦に加え、<strong>同じPCでの2人交互対戦</strong>と、<strong>異なるPC同士のオンライン対戦</strong>に対応！<br>
+        また「🪦 相手墓地」「🪦 自軍墓地」ボタンで墓地の中身もいつでも確認できます。
+      </div>
+      <button class="btn-go" id="btn-start-battle" onclick="startBattle()">合戦を開始する（初期手札5枚・シールド5枚）</button>
+    </div>
+  </div>
+
+  <!-- タブ2：自由デッキ編成 -->
+  <div id="tab-builder" class="panel">
+    <div class="builder-wrap">
+      <div class="b-col">
+        <div class="filters">
+          <select id="f-era" onchange="renderBuilder()">
+            <option value="ALL">全時代</option>
+            <option value="ancient">古代</option>
+            <option value="heian">平安・鎌倉</option>
+            <option value="sengoku">戦国・桃山</option>
+            <option value="edo">江戸</option>
+            <option value="modern">幕末・近現代</option>
+          </select>
+          <select id="f-type" onchange="renderBuilder()">
+            <option value="ALL">全種類</option>
+            <option value="武将">⚔️ 武将</option>
+            <option value="呪文">📜 呪文</option>
+            <option value="戦場">🏯 戦場</option>
+          </select>
+          <select id="f-civ" onchange="renderBuilder()">
+            <option value="ALL">全勢力</option>
+            <option value="武家">武家</option>
+            <option value="朝廷">朝廷</option>
+            <option value="幕府">幕府</option>
+            <option value="寺社">寺社</option>
+            <option value="農民">農民</option>
+          </select>
+          <input type="text" id="f-txt" placeholder="カード名・能力検索..." oninput="renderBuilder()">
+        </div>
+        <div id="pool-list" class="pool-grid"></div>
+      </div>
+      <div class="b-col">
+        <div class="slot-tabs">
+          <button class="slot-btn active" id="slot-btn-0" onclick="switchSlot(0)">マイデッキ1</button>
+          <button class="slot-btn" id="slot-btn-1" onclick="switchSlot(1)">マイデッキ2</button>
+          <button class="slot-btn" id="slot-btn-2" onclick="switchSlot(2)">マイデッキ3</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
+          <input type="text" id="b-deck-name" placeholder="デッキ名を入力..." style="padding:4px 8px; font-size:0.8rem;" oninput="renameDeck(this.value)">
+          <span id="b-count" style="font-size:0.82rem; font-weight:bold; color:#facc15; white-space:nowrap;">40 / 40枚</span>
+        </div>
+        <div id="deck-list" class="deck-scroll"></div>
+        <div style="display:flex; gap:6px;">
+          <button style="background:#7f1d1d; border-color:#ef4444; cursor:pointer; font-weight:bold;" onclick="clearDeck()">空にする</button>
+          <button class="btn-sub" style="flex:1;" onclick="autoFillDeck()">自動補充</button>
+          <button class="btn-go" style="flex:1; padding:8px; font-size:0.88rem;" onclick="saveDeck()">デッキ保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- メインバトル画面 -->
+<div id="game-screen">
+  <div id="board" onclick="if(event.target.id==='board'||event.target.classList.contains('half')||event.target.classList.contains('b-zone')){if(G&&G.sel){G.sel=null;renderGame();}}">
+    <div id="field-box">
+      <div style="color:#fde047; font-weight:bold;">🚩 本陣・現在の戦場</div>
+      <div id="ui-field-name" style="color:#fff; font-weight:bold; margin-top:2px;">なし</div>
+      <div id="ui-field-desc" style="color:#a8a29e; font-size:0.65rem; margin-top:2px;">戦場カードで全体効果</div>
+    </div>
+
+    <div class="half opp">
+      <div class="sbar">
+        <strong id="opp-title">相手（CPU）</strong>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <span>山札:<span id="o-deck">0</span> ｜ 手札:<span id="o-hand">0</span></span>
+          <button style="background:#312e81; border:1px solid #818cf8; padding:2px 7px; font-size:0.72rem; cursor:pointer; font-weight:bold;" onclick="openGraveModal(1)">🪦 相手墓地:<span id="o-grave">0</span></button>
+          <button class="btn-home-nav" onclick="confirmReturnToMenu()">🏠 メニュー</button>
+        </div>
+      </div>
+      <div class="zrow">
+        <div class="shields" id="o-shields"></div>
+        <div class="mana-box">
+          <div class="mana-top"><span>🏯 敵陣の石高</span><span id="o-mana-txt">0 / 0</span></div>
+          <div class="mana-list" id="o-mana"></div>
+        </div>
+      </div>
+      <div class="b-zone" id="o-battle"></div>
+    </div>
+
+    <div class="half self">
+      <div class="b-zone" id="s-battle"></div>
+      <div class="zrow">
+        <div class="shields" id="s-shields"></div>
+        <div class="mana-box">
+          <div class="mana-top"><span>🌾 自陣の石高（緑＝使用可能）</span><span id="s-mana-txt">0 / 0</span></div>
+          <div class="mana-list" id="s-mana"></div>
+        </div>
+      </div>
+      <div class="h-zone" id="s-hand"></div>
+      <div class="sbar">
+        <strong id="self-title">あなた</strong>
+        <div>山札:<span id="s-deck">0</span> ｜ 手札:<span id="s-hand-cnt">0</span> ｜ <button style="background:#312e81; border:1px solid #818cf8; padding:2px 7px; font-size:0.72rem; cursor:pointer; font-weight:bold;" onclick="openGraveModal(0)">🪦 自軍墓地:<span id="s-grave">0</span></button> ｜ ターン:<span id="ui-turn">1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- スマホ用：タップしたカードの効果確認＆詳細ログ開閉バー -->
+  <div id="mobile-inspect-strip" style="display:none;" onclick="toggleMobileSide(true)">
+    <span id="m-strip-txt" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👆 カードをタップすると能力を表示（ここを押して拡大・ログ）</span>
+    <span style="background:#78350f; border:1px solid #facc15; padding:2px 6px; border-radius:4px; font-size:0.66rem; flex-shrink:0;">🔍詳細/ログ</span>
+  </div>
+
+  <!-- スマホ用：下部固定コマンドバー -->
+  <div id="mobile-bar">
+    <button id="m-btn-mana" style="background:#166534; border-color:#22c55e;" onclick="cmdMana()" disabled>🌾石高へ</button>
+    <button id="m-btn-play" style="background:#9a3412; border-color:#f97316;" onclick="cmdPlay()" disabled>⚔️召喚/詠唱</button>
+    <button id="m-btn-atk" style="background:#991b1b; border-color:#ef4444;" onclick="cmdAttack()" disabled>💥攻撃</button>
+    <button id="m-btn-end" style="background:#374151; border-color:#9ca3af;" onclick="cmdEndTurn()">⏭️終了</button>
+  </div>
+
+  <div id="side">
+    <button class="mobile-close-side" onclick="toggleMobileSide(false)">✕ 戦場画面に戻る</button>
+    <div class="s-box">
+      <h3>🔍 拡大カードプレビュー＆史実</h3>
+      <div id="zoom-wrap">
+        <div class="zoom-card" id="zoom-card-box">
+          <div class="z-head">
+            <div class="z-cost" id="z-cost">-</div>
+            <div class="z-title" id="z-name">カードをクリックして拡大</div>
+          </div>
+          <div class="z-sub">
+            <span id="z-era-civ">-</span>
+            <span id="z-type-rar">-</span>
+          </div>
+          <div class="z-art" id="z-art"></div>
+          <div class="z-abil" id="z-abil">場や手札のカードをクリックすると、ここに大きく拡大されて文字が読みやすくなります。</div>
+          <div class="z-foot">
+            <span id="z-kw" style="color:#fde047; font-size:0.74rem;">-</span>
+            <span class="z-pow" id="z-pow" style="display:none;">0</span>
+          </div>
+        </div>
+      </div>
+      <div id="d-hist" style="font-size:0.72rem; color:#d6d3d1; border-left:2px solid #eab308; padding-left:6px; line-height:1.35;">歴史解説がここに表示されます。</div>
+    </div>
+
+    <div class="s-box" id="side-cmd-box">
+      <h3>⚔️ 行動コマンド <span style='font-size:0.65rem;color:#a8a29e;font-weight:normal;'>(1-9:手札 / M:石高 / Enter:実行 / E:終了)</span></h3>
+      <div class="act-btns">
+        <button id="btn-mana" style="background:#166534; border-color:#22c55e;" onclick="cmdMana()" disabled>石高（マナ）に置く（ターン1回）</button>
+        <button id="btn-play" style="background:#9a3412; border-color:#f97316;" onclick="cmdPlay()" disabled>武将召喚・呪文詠唱・戦場展開</button>
+        <button id="btn-atk" style="background:#991b1b; border-color:#ef4444;" onclick="cmdAttack()" disabled>この武将で攻撃（対象を選択）</button>
+        <button id="btn-end" style="background:#374151;" onclick="cmdEndTurn()">ターン終了</button>
+      </div>
+    </div>
+
+    <div class="s-box" style="flex:1; display:flex; flex-direction:column;">
+      <h3>📖 合戦ログ</h3>
+      <div id="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. 全200種カードDB（武将・呪文・戦場＋一発逆転カード）
+// ==========================================
+const DB = {};
+const ERA_NAMES = { ancient: "古代", heian: "平安・鎌倉", sengoku: "戦国・桃山", edo: "江戸", modern: "幕末・近代" };
+
+const CORE_CARDS = [
+  // --- 1コストカード（序盤展開・墓地肥やし・石高シナジー） ---
+  { id:"c1_scout", era:"sengoku", name:"伊賀の忍び・偵察兵", civ:"武家", type:"武将", rar:"C", cost:1, pow:1500, kw:["奇襲"], eff:"MILL_SELF_2", abil:"【奇襲】登場時：自分の山札の上から2枚を墓地に送る。", hist:"伊賀・甲賀の忍びは戦国大名に仕え、敵陣の諜報や撹乱を担った。" },
+  { id:"c1_jomon_hunter", era:"ancient", name:"縄文の狩人", civ:"農民", type:"武将", rar:"C", cost:1, pow:1500, kw:[], eff:"MANA_CHECK_DRAW", abil:"登場時：自分の石高が3枚以上なら1枚引く。", hist:"弓矢や磨製石器を用い、狩猟・漁労・採集で暮らした縄文時代の人々。" },
+  { id:"c1_guardian_spell", era:"edo", name:"鉄壁の総攻撃令", civ:"幕府", type:"呪文", rar:"R", cost:1, pow:0, kw:["伏兵"], eff:"SHUGO_CAN_ATTACK", abil:"【伏兵】このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000！", hist:"守りを固める城兵が一斉に城門を開いて打って出る逆転の号令。" },
+  { id:"c1_terakoya", era:"edo", name:"寺子屋の学び舎", civ:"寺社", type:"呪文", rar:"C", cost:1, pow:0, kw:[], eff:"SCRY_GRAVE_1", abil:"自分の山札の上から2枚を見て、1枚を手札に加え、1枚を墓地に送る。", hist:"江戸時代に庶民の子どもたちが読み・書き・そろばんを学んだ教育機関。" },
+  { id:"c1_rice_tax", era:"heian", name:"荘園の年貢米", civ:"朝廷", type:"呪文", rar:"C", cost:1, pow:0, kw:[], eff:"UNTAP_MANA_1", abil:"自分のタップ中の石高を1枚アンタップ（再使用可能）にする。", hist:"貴族や寺社が所有した私有地（荘園）から納められた年貢。" },
+
+  // --- 山札から墓地に送られたときに効果が発動するカード（墓地落ちトリガー） ---
+  { id:"mill_heike_ghost", era:"heian", name:"壇ノ浦の亡霊武者", civ:"朝廷", type:"武将", rar:"R", cost:4, pow:3500, kw:[], millEff:"MILL_SUMMON_SELF", abil:"【墓地誘発】山札から墓地へ送られた時、このカードを直接バトルゾーンに出す！登場時：相手1体をタップ。", hist:"源平合戦の最終決戦・壇ノ浦に散った平家一門の武者たちの亡霊。" },
+  { id:"mill_kukai_sutra", era:"heian", name:"空海の密教経典", civ:"寺社", type:"呪文", rar:"R", cost:3, pow:0, kw:["伏兵"], millEff:"MILL_DRAW_2", abil:"【伏兵】【墓地誘発】山札から墓地へ送られた時、山札から2枚引く！使用時：墓地から武将1枚を手札に戻す。", hist:"唐から真言密教を持ち帰り、高野山金剛峰寺を開いた弘法大師・空海の教え。" },
+  { id:"mill_kojiki", era:"ancient", name:"古事記・神代の伝承", civ:"朝廷", type:"呪文", rar:"SR", cost:4, pow:0, kw:[], millEff:"MILL_MANA_SHIELD", abil:"【墓地誘発】山札から墓地へ送られた時、山札の上から1枚を石高に置き、城壁が4枚以下なら1枚追加！使用時：2枚引く。", hist:"712年に太安万侶が編纂した日本最古の歴史書。" },
+  { id:"mill_sanada_ambush", era:"sengoku", name:"真田の伏兵・影武者", civ:"武家", type:"武将", rar:"SR", cost:5, pow:4500, kw:["奇襲"], millEff:"MILL_DESTROY_4000", abil:"【奇襲】【墓地誘発】山札から墓地へ送られた時、パワー4000以下の相手1体を破壊！登場時：お互いの山札の上から2枚を墓地に送る。", hist:"大坂の陣で徳川家康の本陣まで迫った真田信繁（幸村）の奇襲戦法。" },
+  { id:"mill_inoh_map", era:"edo", name:"大日本沿海輿地全図", civ:"農民", type:"呪文", rar:"R", cost:2, pow:0, kw:[], millEff:"MILL_RECOVER_SELF", abil:"【墓地誘発】山札から墓地へ送られた時、このカードを墓地から手札に加える！使用時：山札の上から3枚を墓地に送り1枚引く。", hist:"伊能忠敬が全国を測量して完成させた極めて精密な日本地図。" },
+
+  // --- 石高活用＆石高から戦場に出せるカード ---
+  { id:"mana_toyotomi_gold", era:"sengoku", name:"豊臣秀吉・太閤検地", civ:"武家", type:"武将", rar:"SR", cost:4, pow:4500, kw:[], eff:"MANA_CALL_UNIT", abil:"登場時：自分の石高からコスト4以下の武将1体をバトルゾーンに出す！（石高が1減る）", hist:"全国の田畑の面積と収穫量を統一基準で測り、石高制を確立した政策。" },
+  { id:"mana_kaga_hyakumangoku", era:"edo", name:"前田利家（加賀百万石）", civ:"武家", type:"武将", rar:"SR", cost:5, pow:5500, kw:["Wブレイカー"], eff:"MANA_CALL_ANY", abil:"【Wブレイカー】登場時：自分の石高から最もコストが高い武将1体をバトルゾーンに出す！", hist:"加賀・能登・越中を治め、江戸時代最大の大名「加賀百万石」の礎を築いた。" },
+  { id:"mana_ashikaga_trade", era:"heian", name:"足利義満（勘合貿易）", civ:"幕府", type:"武将", rar:"R", cost:4, pow:4000, kw:[], eff:"MANA_TO_HAND_2", abil:"登場時：自分の石高からカードを2枚まで手札に戻し、1枚引く。", hist:"明との勘合貿易で莫大な富を得て、北山文化（金閣）を花開かせた室町幕府3代将軍。" },
+  { id:"mana_zaibatsu", era:"modern", name:"殖産興業・官営模範工場", civ:"農民", type:"呪文", rar:"R", cost:3, pow:0, kw:["伏兵"], eff:"MANA_SUMMON_SPELL", abil:"【伏兵】自分の石高からコスト5以下の武将1体をバトルゾーンに出し、このターン【奇襲】を与える！", hist:"富岡製糸場など近代産業を育成し、日本の工業化を急速に推し進めた明治政府の政策。" },
+  { id:"mana_shogun_power", era:"edo", name:"天下普請の号令", civ:"幕府", type:"呪文", rar:"SR", cost:4, pow:0, kw:["逆転"], eff:"MANA_COUNT_BUFF", abil:"【逆転】自分の石高1枚につき、味方全体のパワー＋1000（このターン中）＆1枚引く！", hist:"江戸幕府が全国の大名に命じて城郭や河川の改修を行わせた大規模工事。" },
+
+  // --- 墓地活用カード ---
+  { id:"sp_koyasan", era:"heian", name:"高野山・英霊の供養", civ:"寺社", type:"呪文", rar:"SR", cost:4, pow:0, kw:["伏兵"], eff:"REANIMATE_ANY", abil:"【伏兵】自分の墓地からコスト5以下の武将1体を直接バトルゾーンに出す！", hist:"空海が開いた真言密教の聖地。敵味方を問わず戦没者の霊を弔う供養塔が並ぶ。" },
+  { id:"sp_itako", era:"edo", name:"恐山の口寄せ", civ:"寺社", type:"呪文", rar:"R", cost:3, pow:0, kw:["伏兵"], eff:"SALVAGE_2", abil:"【伏兵】自分の墓地からカードを2枚まで手札に回収する。", hist:"青森県・恐山で死者の霊を呼び寄せその言葉を伝える伝統的な巫女（イタコ）の儀式。" },
+  { id:"sp_sekigahara_ghost", era:"sengoku", name:"島津の退き口・死兵の突撃", civ:"武家", type:"武将", rar:"SR", cost:5, pow:4000, kw:["奇襲","Wブレイカー"], eff:"GRAVE_BUFF", abil:"【奇襲】【Wブレイカー】お互いの墓地のカード1枚につき、この武将のパワー＋1000！", hist:"1600年関ヶ原の戦いで敵陣中央を突破して生還した島津義弘の決死の撤退戦。" },
+  { id:"sp_sengoku_monk", era:"sengoku", name:"安国寺恵瓊", civ:"寺社", type:"武将", rar:"R", cost:3, pow:3000, kw:[], eff:"RECYCLE_SPELL", abil:"登場時：自分の墓地から「呪文」カード1枚を手札に戻す。", hist:"毛利家の外交僧として秀吉と交渉し、関ヶ原では西軍の参謀を務めた。" },
+  { id:"sp_yasukuni_spirit", era:"modern", name:"維新志士の遺志", civ:"武家", type:"呪文", rar:"SR", cost:5, pow:0, kw:["逆転"], eff:"REANIMATE_FREE", abil:"【逆転】自分の墓地から最もパワーが高い武将1体を場に出し、このターン【奇襲】を与える！", hist:"幕末に倒れた志士たちの志が次の世代へと受け継がれ、明治維新を成し遂げた。" },
+  { id:"sp_heike_crab", era:"heian", name:"平家の怨霊・壇ノ浦の亡魂", civ:"朝廷", type:"武将", rar:"R", cost:4, pow:3500, kw:["伏兵"], eff:"STEAL_GRAVE_UNIT", abil:"【伏兵】登場時：相手の墓地から武将1体を自分の場に蘇生させる！", hist:"壇ノ浦の戦いで滅んだ平家一門の無念が語り継がれた怪異譚。" },
+
+  // --- 一発逆転カード ---
+  { id:"sp_honnoji_fire", era:"sengoku", name:"本能寺の業火", civ:"寺社", type:"呪文", rar:"SR", cost:6, pow:0, kw:["伏兵","逆転"], eff:"WRATH_ALL", abil:"【伏兵】【逆転】場の武将をすべて破壊する！", hist:"1582年、明智光秀の謀反により本能寺が炎上し天下の情勢が一変した。" },
+  { id:"sp_kamikaze", era:"heian", name:"神風の暴風雨", civ:"朝廷", type:"呪文", rar:"SR", cost:6, pow:0, kw:["伏兵","逆転"], eff:"BOUNCE_ALL", abil:"【伏兵】【逆転】相手の場の武将をすべて手札に戻す！", hist:"1274年・1281年の元寇の際、暴風雨が元軍の船団を壊滅させた。" },
+  { id:"sp_tenka_fubu", era:"sengoku", name:"天下布武の号令", civ:"武家", type:"呪文", rar:"SR", cost:5, pow:0, kw:["逆転"], eff:"TENKA_BUFF", abil:"【逆転】味方全体にパワー＋4000＆【Wブレイカー】を付与！", hist:"織田信長が掲げた武力による天下統一のスローガン。" },
+  { id:"sp_taisei_rev", era:"modern", name:"大政奉還・王政復古", civ:"朝廷", type:"呪文", rar:"SR", cost:5, pow:0, kw:["伏兵","逆転"], eff:"GYAKUTEN_DRAW", abil:"【伏兵】【逆転】相手1体を破壊＋自分の城壁が2枚以下なら3枚ドロー＆石高＋2！", hist:"260年続いた江戸幕府が終わり明治新政府へと大転換した歴史的瞬間。" },
+  { id:"sp_sekigahara", era:"sengoku", name:"関ヶ原の寝返り", civ:"幕府", type:"呪文", rar:"SR", cost:5, pow:0, kw:["伏兵","逆転"], eff:"STEAL_ACE", abil:"【伏兵】【逆転】相手の最もパワーが高い武将1体を奪い自分の場に出す！", hist:"1600年、小早川秀秋らの寝返りにより西軍が総崩れとなった天下分け目の決戦。" },
+  { id:"sp_daibutsu", era:"ancient", name:"東大寺・大仏開眼", civ:"寺社", type:"呪文", rar:"SR", cost:5, pow:0, kw:["逆転"], eff:"SHIELD_2_DRAW", abil:"【逆転】自分の城壁を2枚追加（最大5枚）し、2枚引く！", hist:"聖武天皇が仏教の力で国家安泰を願い建立した奈良の大仏。" },
+  { id:"sp_meiji_ishin", era:"modern", name:"明治維新・五箇条の御誓文", civ:"農民", type:"呪文", rar:"SR", cost:4, pow:0, kw:["逆転"], eff:"DRAW_3_MANA", abil:"【逆転】山札から3枚引き、石高を1増やす！", hist:"1868年、近代国家建設の基本方針を示した明治政府の誓約。" },
+
+  // --- 戦国 ---
+  { id:"nobunaga", era:"sengoku", name:"織田信長", civ:"武家", type:"武将", rar:"SR", cost:5, pow:6000, kw:["奇襲"], eff:"DESTROY_4000", abil:"【奇襲】登場時：パワー4000以下の相手1体を破壊。", hist:"楽市楽座や鉄砲三段撃ちで戦国の常識を覆した天下人。" },
+  { id:"mitsuhide", era:"sengoku", name:"明智光秀", civ:"武家", type:"武将", rar:"R", cost:4, pow:4000, kw:["奇襲"], eff:"HONNOJI", abil:"【奇襲】登場時：戦場が《本能寺》なら《織田信長》を破壊。", hist:"1582年「敵は本能寺にあり」と本能寺の変を起こした知将。" },
+  { id:"hideyoshi", era:"sengoku", name:"豊臣秀吉", civ:"武家", type:"武将", rar:"SR", cost:4, pow:4500, kw:[], eff:"DRAW_2", abil:"登場時：2枚引く（千成瓢箪の進撃）。", hist:"足軽から関白まで上り詰め天下統一を達成した。" },
+  { id:"shingen", era:"sengoku", name:"武田信玄", civ:"武家", type:"武将", rar:"SR", cost:6, pow:7000, kw:["Wブレイカー"], eff:"BUFF_1500", abil:"【Wブレイカー】登場時：味方全体パワー＋1500。", hist:"甲斐の虎。最強の騎馬軍団を率いた戦国屈指の名将。" },
+  { id:"kenshin", era:"sengoku", name:"上杉謙信", civ:"寺社", type:"武将", rar:"SR", cost:6, pow:6500, kw:["守護"], eff:"BOTH_DRAW", abil:"【守護】登場時：お互い1枚引く（敵に塩を送る）。【守護】は攻撃不可。", hist:"越後の龍。宿敵・武田信玄に塩を送った逸話で知られる。" },
+  { id:"ashigaru", era:"sengoku", name:"鉄砲足軽隊", civ:"武家", type:"武将", rar:"C", cost:2, pow:2500, kw:["奇襲"], eff:"TAP_1", abil:"【奇襲】登場時：相手の武将1体をタップする（三段撃ちの牽制）。", hist:"長篠の戦いで三段撃ちにより武田騎馬隊を破った。" },
+  { id:"ikkoshu", era:"sengoku", name:"一向一揆衆", civ:"寺社", type:"武将", rar:"C", cost:2, pow:2000, kw:["伏兵"], eff:"SWAP_POWER", abil:"【伏兵】登場時：味方1体と相手1体のパワーをこのターン入れ替える（下剋上）。", hist:"浄土真宗の門徒たちが団結して起こした一揆。" },
+  { id:"honnoji", era:"sengoku", name:"本能寺", civ:"寺社", type:"戦場", rar:"R", cost:3, pow:0, kw:["戦場"], rule:"BUKE_COST", abil:"【戦場】お互いの「武家」コストを1軽減。", hist:"1582年、本能寺の変の舞台となった京都の寺院。" },
+  { id:"okehazama", era:"sengoku", name:"桶狭間の狭間", civ:"武家", type:"戦場", rar:"R", cost:2, pow:0, kw:["戦場"], rule:"KISHU_POW", abil:"【戦場】すべての【奇襲】持ちのパワー＋2000。", hist:"1560年、信長が今川義元の大軍を奇襲で破った合戦。" },
+  { id:"hinawa", era:"sengoku", name:"火縄銃の斉射", civ:"武家", type:"呪文", rar:"C", cost:3, pow:0, kw:["伏兵"], eff:"DESTROY_4500", abil:"【伏兵】パワー4500以下の相手1体を破壊。", hist:"1543年に種子島へ伝来し戦術を一変させた。" },
+  { id:"rakuichi", era:"sengoku", name:"楽市・楽座の制札", civ:"武家", type:"呪文", rar:"C", cost:2, pow:0, kw:[], eff:"DECK_TOP_PLAY", abil:"山札の一番上を公開し、コスト3以下ならコストを支払わず即座に場に出す！", hist:"信長が城下町の座を廃止し自由な商業取引を認めた政策。" },
+
+  // --- 江戸 ---
+  { id:"ieyasu", era:"edo", name:"徳川家康", civ:"幕府", type:"武将", rar:"SR", cost:6, pow:7500, kw:["守護","Wブレイカー"], eff:"DRAW_MANA", abil:"【守護】【Wブレイカー】登場時：1枚引き石高＋1。【守護】は攻撃不可。", hist:"1603年に江戸幕府を開き約260年の太平の世を築いた。" },
+  { id:"tadakatsu", era:"edo", name:"本多忠勝", civ:"武家", type:"武将", rar:"R", cost:5, pow:6000, kw:["守護"], eff:"UNTAP_SELF", abil:"【守護】登場時：味方武将1体をアンタップする（無傷の猛将）。【守護】は攻撃不可。", hist:"徳川四天王の一人。名槍「蜻蛉切」を振るった。" },
+  { id:"yoshimune", era:"edo", name:"徳川吉宗", civ:"幕府", type:"武将", rar:"R", cost:5, pow:5000, kw:[], eff:"MANA_2", abil:"登場時：山札から2枚を石高に置く（享保の改革）。", hist:"第8代将軍。「米将軍」と呼ばれ幕政改革を行った。" },
+  { id:"amakusa", era:"edo", name:"天草四郎", civ:"寺社", type:"武将", rar:"R", cost:4, pow:3500, kw:["伏兵"], eff:"REVIVE", abil:"【伏兵】登場時：墓地から武将1枚を手札に戻す。", hist:"1637年、島原・天草一揆の総大将。" },
+  { id:"shinden", era:"edo", name:"新田開発の農民", civ:"農民", type:"武将", rar:"C", cost:2, pow:2000, kw:[], eff:"MANA_1", abil:"登場時：山札の上から1枚を石高に置く。", hist:"干拓や用水路整備により江戸時代の石高が増加した。" },
+  { id:"doshin", era:"edo", name:"江戸町奉行・同心", civ:"幕府", type:"武将", rar:"C", cost:2, pow:3000, kw:["守護"], eff:"FREEZE_1", abil:"【守護】登場時：相手1体をタップし、次の相手ターン開始時もアンタップさせない（御用だ！）。", hist:"江戸の治安維持を担った町奉行所の役人。" },
+  { id:"edo_castle", era:"edo", name:"江戸城", civ:"幕府", type:"戦場", rar:"R", cost:3, pow:0, kw:["戦場"], rule:"SHUGO_POW", abil:"【戦場】すべての【守護】持ちのパワー＋2500。", hist:"徳川家康が大改修した日本最大の城郭。" },
+  { id:"sankin", era:"edo", name:"参勤交代の行列", civ:"幕府", type:"呪文", rar:"C", cost:3, pow:0, kw:["伏兵"], eff:"TAP_2", abil:"【伏兵】相手の武将2体までタップする。", hist:"大名に江戸と領地を往復させ幕府への忠誠を誓わせた。" },
+  { id:"meyasubako", era:"edo", name:"目安箱の投書", civ:"幕府", type:"呪文", rar:"C", cost:2, pow:0, kw:[], eff:"DRAW_MANA", abil:"1枚引き、山札の上から1枚を石高に置く。", hist:"徳川吉宗が庶民の意見を聞くため評定所前に設置した箱。" },
+
+  // --- 平安・鎌倉 ---
+  { id:"yoshitsune", era:"heian", name:"源義経", civ:"武家", type:"武将", rar:"SR", cost:4, pow:4500, kw:["奇襲"], eff:"BOUNCE", abil:"【奇襲】登場時：相手1体を手札に戻す（八艘飛び）。", hist:"一ノ谷・屋島・壇ノ浦で平氏を破った天才武将。" },
+  { id:"benkei", era:"heian", name:"武蔵坊弁慶", civ:"寺社", type:"武将", rar:"R", cost:4, pow:5000, kw:["守護"], eff:"SHUGO_SELF_STRIKE", abil:"【守護】登場時：このターン中、この武将は【守護】でも攻撃できる（弁慶の立ち往生）。", hist:"衣川館での「弁慶の立ち往生」で知られる。" },
+  { id:"yoritomo", era:"heian", name:"源頼朝", civ:"幕府", type:"武将", rar:"SR", cost:5, pow:5500, kw:[], eff:"SHIELD_1", abil:"登場時：城壁が4枚以下なら1枚追加。", hist:"1192年に鎌倉幕府を開いた初代征夷大将軍。" },
+  { id:"kiyomori", era:"heian", name:"平清盛", civ:"朝廷", type:"武将", rar:"SR", cost:6, pow:6000, kw:["Wブレイカー"], eff:"COST_TAX", abil:"【Wブレイカー】登場時：次の相手ターン中、相手の全カードのコスト＋1（日宋貿易の独占）。", hist:"武士初の太政大臣となり日宋貿易を推進した。" },
+  { id:"gokenin", era:"heian", name:"鎌倉御家人", civ:"武家", type:"武将", rar:"C", cost:2, pow:2500, kw:[], eff:"SHIELD_SWAP", abil:"登場時：自分の城壁1枚を手札に加え、代わりに手札1枚を裏向きで城壁に仕込む。", hist:"将軍と主従関係を結び幕府を支えた武士。" },
+  { id:"dannoura", era:"heian", name:"壇ノ浦の海峡", civ:"朝廷", type:"戦場", rar:"R", cost:2, pow:0, kw:["戦場"], rule:"BUKE_CHOTEI", abil:"【戦場】「武家」と「朝廷」のパワー＋1500。", hist:"1185年、源平合戦最後の決戦が行われた海峡。" },
+  { id:"murasaki", era:"heian", name:"紫式部", civ:"朝廷", type:"武将", rar:"SR", cost:3, pow:3000, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く（源氏物語）。", hist:"世界最古の長編小説『源氏物語』を著した平安の作家。" },
+  { id:"tokimune", era:"heian", name:"北条時宗", civ:"幕府", type:"武将", rar:"R", cost:5, pow:5500, kw:["守護"], eff:"BOUNCE", abil:"【守護】登場時：相手1体を手札に戻す（元寇防戦）。【守護】は攻撃不可。", hist:"鎌倉幕府第8代執権として二度の元寇を退けた。" },
+  { id:"goseibai", era:"heian", name:"御成敗式目の制定", civ:"幕府", type:"呪文", rar:"C", cost:3, pow:0, kw:["伏兵"], eff:"BOUNCE_DRAW", abil:"【伏兵】相手1体を手札に戻し、1枚引く。", hist:"1232年、北条泰時が定めた武家社会初の成文法。" },
+
+  // --- 古代 ---
+  { id:"himiko", era:"ancient", name:"卑弥呼（邪馬台国）", civ:"朝廷", type:"武将", rar:"SR", cost:4, pow:4000, kw:[], eff:"DRAW_MANA", abil:"登場時：1枚引き石高＋1（親魏倭王）。", hist:"3世紀頃の邪馬台国の女王。魏に使いを送った。" },
+  { id:"shotoku", era:"ancient", name:"聖徳太子", civ:"朝廷", type:"武将", rar:"SR", cost:5, pow:5000, kw:["守護"], eff:"DRAW_2", abil:"【守護】登場時：2枚引く（十七条の憲法）。【守護】は攻撃不可。", hist:"推古天皇の摂政として天皇中心の国づくりを進めた。" },
+  { id:"nakanooe", era:"ancient", name:"中大兄皇子", civ:"朝廷", type:"武将", rar:"R", cost:4, pow:4500, kw:["奇襲"], eff:"DESTROY_4000", abil:"【奇襲】登場時：パワー4000以下を1体破壊。", hist:"645年に大化の改新を断行した後の天智天皇。" },
+  { id:"ganjin", era:"ancient", name:"鑑真和上", civ:"寺社", type:"武将", rar:"R", cost:4, pow:3500, kw:["守護"], eff:"SHIELD_1", abil:"【守護】登場時：城壁を1枚修復（唐招提寺）。【守護】は攻撃不可。", hist:"失明を乗り越え来日し日本に戒律を伝えた唐の僧。" },
+  { id:"dogu", era:"ancient", name:"遮光器土偶", civ:"農民", type:"武将", rar:"C", cost:2, pow:2500, kw:["伏兵"], eff:"DRAW_1", abil:"【伏兵】登場時：山札から1枚引く（縄文の祈り）。", hist:"縄文時代に豊穣や安産を祈って作られた土偶。" },
+  { id:"taika_spell", era:"ancient", name:"大化の改新・公地公民", civ:"朝廷", type:"呪文", rar:"R", cost:3, pow:0, kw:["伏兵"], eff:"DESTROY_4500", abil:"【伏兵】パワー4500以下の相手1体を破壊する。", hist:"645年、蘇我氏を倒し天皇中心の中央集権体制へ移行した改革。" },
+
+  // --- 幕末・近代 ---
+  { id:"ryoma", era:"modern", name:"坂本龍馬", civ:"農民", type:"武将", rar:"SR", cost:4, pow:4000, kw:[], eff:"DRAW_2", abil:"登場時：2枚引く（薩長同盟の仲介）。", hist:"亀山社中を結成し薩長同盟を仲介した幕末の志士。" },
+  { id:"saigo", era:"modern", name:"西郷隆盛", civ:"武家", type:"武将", rar:"SR", cost:6, pow:7000, kw:["Wブレイカー"], eff:"TAP_1", abil:"【Wブレイカー】登場時：相手1体をタップ。", hist:"江戸無血開城を実現し明治新政府樹立に尽くした。" },
+  { id:"hijikata", era:"modern", name:"土方歳三", civ:"幕府", type:"武将", rar:"R", cost:4, pow:4500, kw:["奇襲"], eff:"SACRIFICE_NUKE", abil:"【奇襲】登場時：味方1体を犠牲にし、相手の最強武将1体を道連れ破壊！戦場が《池田屋》なら＋2500。", hist:"新選組副長として五稜郭まで戦い抜いた「鬼の副長」。" },
+  { id:"perry", era:"modern", name:"ペリー提督（黒船）", civ:"幕府", type:"武将", rar:"R", cost:5, pow:5500, kw:[], eff:"TAP_MANA", abil:"登場時：相手の石高を2枚タップする。", hist:"1853年に浦賀へ来航し日本の開国を促した。" },
+  { id:"ikedaya", era:"modern", name:"池田屋", civ:"幕府", type:"戦場", rar:"R", cost:2, pow:0, kw:["戦場"], rule:"BAKUFU_POW", abil:"【戦場】「幕府」のパワー＋2000。", hist:"1864年、新選組が志士を襲撃した池田屋事件の舞台。" },
+  { id:"taisei", era:"modern", name:"薩長同盟の密約", civ:"武家", type:"呪文", rar:"C", cost:3, pow:0, kw:["伏兵"], eff:"BOUNCE_DRAW", abil:"【伏兵】相手の武将1体を手札に戻し1枚引く。", hist:"1866年、坂本龍馬の仲介で薩摩藩と長州藩が結んだ軍事同盟。" },
+  { id:"fukuzawa", era:"modern", name:"福沢諭吉", civ:"農民", type:"武将", rar:"SR", cost:4, pow:3500, kw:[], eff:"HAND_DISCARD", abil:"登場時：相手の手札を1枚ランダムに捨てさせる（旧弊の打破）。", hist:"慶應義塾を創設し文明開化を牽引した思想家。" },
+  { id:"shinkansen", era:"modern", name:"東海道新幹線（0系）", civ:"農民", type:"戦場", rar:"SR", cost:3, pow:0, kw:["戦場"], rule:"KISHU_POW", abil:"【戦場】すべての【奇襲】持ちパワー＋2000。", hist:"1964年開業の世界初の高速鉄道。高度経済成長の象徴。" }
+];
+
+CORE_CARDS.forEach(c => DB[c.id] = c);
+
+// 残りを「カード名1つにつき、1つの固有効果（重複なし）」で生成して合計200種類にする
+(function init200() {
+  const uniqueCatalog = [
+    // --- 古代（武将・呪文・戦場） ---
+    { era:"ancient", name:"竪穴住居の民", civ:"農民", type:"武将", cost:1, pow:1500, kw:[], eff:"MANA_1", abil:"登場時：山札の上から1枚を石高に置く。" },
+    { era:"ancient", name:"稲作開拓者", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_CALL_UNIT", abil:"登場時：自分の石高からコスト4以下の武将1体を場に出す。" },
+    { era:"ancient", name:"大仙古墳の築造団", civ:"朝廷", type:"武将", cost:4, pow:4500, kw:["守護"], eff:"SHIELD_1", abil:"【守護】登場時：城壁が4枚以下なら1枚追加。【守護】は攻撃不可。" },
+    { era:"ancient", name:"蘇我馬子", civ:"朝廷", type:"武将", cost:4, pow:4000, kw:[], eff:"DESTROY_4000", abil:"登場時：パワー4000以下の相手1体を破壊。" },
+    { era:"ancient", name:"中臣鎌足", civ:"朝廷", type:"武将", cost:3, pow:3000, kw:["奇襲"], eff:"HAND_DISCARD", abil:"【奇襲】登場時：相手の手札を1枚ランダムに捨てさせる。" },
+    { era:"ancient", name:"聖武天皇", civ:"寺社", type:"武将", cost:5, pow:5000, kw:["守護"], eff:"SHIELD_2_DRAW", abil:"【守護】登場時：自分の城壁を最大2枚追加し2枚引く。【守護】は攻撃不可。" },
+    { era:"ancient", name:"行基", civ:"寺社", type:"武将", cost:3, pow:2500, kw:[], eff:"MILL_SELF_2", abil:"登場時：自分の山札の上から2枚を墓地に送り、1枚引く。" },
+    { era:"ancient", name:"山上憶良", civ:"朝廷", type:"武将", cost:2, pow:2000, kw:[], eff:"DRAW_1", abil:"登場時：山札から1枚引く。" },
+    { era:"ancient", name:"阿倍仲麻呂", civ:"朝廷", type:"武将", cost:3, pow:3000, kw:[], eff:"SCRY_GRAVE_1", abil:"登場時：山札の上から2枚を見て1枚を手札に、1枚を墓地に送る。" },
+    { era:"ancient", name:"小野妹子", civ:"朝廷", type:"武将", cost:2, pow:2500, kw:["奇襲"], eff:"BOTH_DRAW", abil:"【奇襲】登場時：お互い山札から1枚引く。" },
+    { era:"ancient", name:"冠位十二階の制定", civ:"朝廷", type:"呪文", cost:2, pow:0, kw:[], eff:"BUFF_1500", abil:"味方全体のパワー＋1500。" },
+    { era:"ancient", name:"十七条の憲法発布", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"SHUGO_CAN_ATTACK", abil:"【伏兵】このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000！" },
+    { era:"ancient", name:"墾田永年私財法", civ:"農民", type:"呪文", cost:3, pow:0, kw:[], eff:"MANA_2", abil:"自分の山札の上から2枚を石高に置く。" },
+    { era:"ancient", name:"白村江の防戦", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"TAP_2", abil:"【伏兵】相手の武将2体までタップする。" },
+    { era:"ancient", name:"班田収授の法", civ:"朝廷", type:"呪文", cost:2, pow:0, kw:[], eff:"MANA_TO_HAND_2", abil:"自分の石高からカードを2枚まで手札に戻し、1枚引く。" },
+    { era:"ancient", name:"万葉集の編纂", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:[], eff:"SALVAGE_2", abil:"自分の墓地からカードを2枚まで手札に回収する。" },
+    { era:"ancient", name:"遣唐使の派遣", civ:"朝廷", type:"呪文", cost:2, pow:0, kw:[], eff:"DRAW_2", abil:"山札から2枚引く。" },
+    { era:"ancient", name:"藤原京・平城京", civ:"朝廷", type:"戦場", cost:3, pow:0, kw:["戦場"], rule:"BUKE_CHOTEI", abil:"【戦場】「武家」と「朝廷」のパワー＋1500。" },
+
+    // --- 平安・鎌倉（武将・呪文・戦場） ---
+    { era:"heian", name:"桓武天皇", civ:"朝廷", type:"武将", cost:5, pow:5500, kw:[], eff:"BOUNCE", abil:"登場時：相手の武将1体を手札に戻す。" },
+    { era:"heian", name:"最澄", civ:"寺社", type:"武将", cost:4, pow:3500, kw:["守護"], eff:"RECYCLE_SPELL", abil:"【守護】登場時：自分の墓地から呪文1枚を手札に戻す。【守護】は攻撃不可。" },
+    { era:"heian", name:"空海", civ:"寺社", type:"武将", cost:5, pow:4500, kw:[], eff:"REANIMATE_ANY", abil:"登場時：自分の墓地からコスト5以下の武将1体を直接場に出す。" },
+    { era:"heian", name:"菅原道真", civ:"朝廷", type:"武将", cost:4, pow:4000, kw:["伏兵"], eff:"DESTROY_4500", abil:"【伏兵】登場時：パワー4500以下の相手1体を破壊。" },
+    { era:"heian", name:"藤原道長", civ:"朝廷", type:"武将", cost:5, pow:5000, kw:[], eff:"DRAW_MANA", abil:"登場時：1枚引き、山札の上から1枚を石高に置く。" },
+    { era:"heian", name:"清少納言", civ:"朝廷", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_CHECK_DRAW", abil:"登場時：自分の石高が3枚以上なら1枚引く。" },
+    { era:"heian", name:"安倍晴明", civ:"寺社", type:"武将", cost:4, pow:3500, kw:["伏兵"], eff:"MILL_3", abil:"【伏兵】登場時：お互いの山札の上から3枚を墓地に送る。" },
+    { era:"heian", name:"北条政子", civ:"幕府", type:"武将", cost:4, pow:4000, kw:[], eff:"UNTAP_SELF", abil:"登場時：他の味方武将1体をアンタップして再行動可能にする。" },
+    { era:"heian", name:"親鸞・道元", civ:"寺社", type:"武将", cost:3, pow:3000, kw:["守護"], eff:"REVIVE", abil:"【守護】登場時：墓地から武将1枚を手札に戻す。【守護】は攻撃不可。" },
+    { era:"heian", name:"足利尊氏", civ:"幕府", type:"武将", cost:5, pow:5500, kw:["奇襲"], eff:"SACRIFICE_NUKE", abil:"【奇襲】登場時：最も弱い味方1体を犠牲にし、相手の最強武将1体を破壊。" },
+    { era:"heian", name:"徳政令の発布", civ:"幕府", type:"呪文", cost:2, pow:0, kw:[], eff:"UNTAP_MANA_1", abil:"自分のタップ中の石高を1枚アンタップする。" },
+    { era:"heian", name:"一ノ谷の逆落とし", civ:"武家", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"FREEZE_1", abil:"【伏兵】相手武将1体をタップし、次の相手ターン開始時もアンタップさせない。" },
+    { era:"heian", name:"応仁の乱の戦火", civ:"武家", type:"呪文", cost:6, pow:0, kw:["逆転"], eff:"WRATH_ALL", abil:"【逆転】戦場の武将をすべて破壊する。" },
+    { era:"heian", name:"応天門の変", civ:"朝廷", type:"呪文", cost:2, pow:0, kw:[], eff:"HAND_DISCARD", abil:"相手の手札を1枚ランダムに捨てさせる。" },
+    { era:"heian", name:"承久の乱の勅命", civ:"朝廷", type:"呪文", cost:4, pow:0, kw:["逆転"], eff:"STEAL_ACE", abil:"【逆転】相手の最もパワーが高い武将1体を奪い自分の場に出す！" },
+    { era:"heian", name:"比叡山延暦寺", civ:"寺社", type:"戦場", cost:3, pow:0, kw:["戦場"], rule:"SHUGO_POW", abil:"【戦場】すべての【守護】持ちのパワー＋2500。" },
+
+    // --- 戦国・桃山（武将・呪文・戦場） ---
+    { era:"sengoku", name:"伊達政宗", civ:"武家", type:"武将", cost:5, pow:5500, kw:["奇襲"], eff:"TAP_1", abil:"【奇襲】登場時：相手の武将1体をタップする。" },
+    { era:"sengoku", name:"真田幸村", civ:"武家", type:"武将", cost:4, pow:4500, kw:["奇襲"], eff:"SWAP_POWER", abil:"【奇襲】登場時：味方1体と相手1体のパワーをこのターン入れ替える。" },
+    { era:"sengoku", name:"毛利元就", civ:"武家", type:"武将", cost:5, pow:5000, kw:[], eff:"BUFF_1500", abil:"登場時：味方全体のパワー＋1500（三本の矢）。" },
+    { era:"sengoku", name:"北条早雲", civ:"武家", type:"武将", cost:3, pow:3500, kw:[], eff:"SHIELD_SWAP", abil:"登場時：自分の城壁1枚を手札に加え、手札1枚を城壁に仕込む。" },
+    { era:"sengoku", name:"今川義元", civ:"武家", type:"武将", cost:4, pow:4500, kw:[], eff:"COST_TAX", abil:"登場時：次の相手ターン中、相手の全カードのコスト＋1。" },
+    { era:"sengoku", name:"黒田官兵衛", civ:"武家", type:"武将", cost:3, pow:3000, kw:[], eff:"DECK_TOP_PLAY", abil:"登場時：山札の1番上を公開し、コスト3以下ならタダで場に出す！" },
+    { era:"sengoku", name:"竹中半兵衛", civ:"武家", type:"武将", cost:3, pow:2500, kw:["伏兵"], eff:"BOUNCE_DRAW", abil:"【伏兵】登場時：相手1体を手札に戻し、1枚引く。" },
+    { era:"sengoku", name:"千利休", civ:"寺社", type:"武将", cost:2, pow:1500, kw:[], eff:"UNTAP_MANA_1", abil:"登場時：自分のタップ中の石高を1枚アンタップする。" },
+    { era:"sengoku", name:"フランシスコ・ザビエル", civ:"寺社", type:"武将", cost:3, pow:2500, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く。" },
+    { era:"sengoku", name:"堺の豪商", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_TO_HAND_2", abil:"登場時：自分の石高から2枚まで手札に戻し、1枚引く。" },
+    { era:"sengoku", name:"長篠の三段撃ち", civ:"武家", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"DESTROY_4000", abil:"【伏兵】パワー4000以下の相手1体を破壊。" },
+    { era:"sengoku", name:"兵農分離の推進", civ:"武家", type:"呪文", cost:3, pow:0, kw:[], eff:"MANA_CALL_UNIT", abil:"自分の石高からコスト4以下の武将1体をバトルゾーンに出す。" },
+    { era:"sengoku", name:"刀狩りと検地", civ:"武家", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"COST_TAX", abil:"【伏兵】次の相手ターン中、相手の全カードのコスト＋1。" },
+    { era:"sengoku", name:"安土城の築城", civ:"武家", type:"呪文", cost:4, pow:0, kw:[], eff:"SHIELD_1", abil:"城壁が4枚以下なら1枚追加し、味方全体パワー＋1500。" },
+    { era:"sengoku", name:"清洲会議の決断", civ:"武家", type:"呪文", cost:2, pow:0, kw:[], eff:"SCRY_GRAVE_1", abil:"山札の上から2枚を見て1枚を手札に加え、1枚を墓地に送る。" },
+    { era:"sengoku", name:"川中島の霧中戦", civ:"武家", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"SWAP_POWER", abil:"【伏兵】味方1体と相手1体のパワーをこのターン入れ替える。" },
+    { era:"sengoku", name:"墨俣一夜城", civ:"武家", type:"戦場", cost:2, pow:0, kw:["戦場"], rule:"BUKE_COST", abil:"【戦場】お互いの「武家」コストを1軽減。" },
+
+    // --- 江戸（武将・呪文・戦場） ---
+    { era:"edo", name:"徳川家光", civ:"幕府", type:"武将", cost:5, pow:5500, kw:["守護"], eff:"COST_TAX", abil:"【守護】登場時：次の相手ターン中、相手の全カードのコスト＋1。【守護】は攻撃不可。" },
+    { era:"edo", name:"松尾芭蕉", civ:"農民", type:"武将", cost:2, pow:1500, kw:[], eff:"DRAW_1", abil:"登場時：山札から1枚引く（奥の細道）。" },
+    { era:"edo", name:"井原西鶴", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MILL_SELF_2", abil:"登場時：自分の山札の上から2枚を墓地に送る。" },
+    { era:"edo", name:"近松門左衛門", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"SALVAGE_2", abil:"登場時：自分の墓地からカードを2枚まで手札に回収する。" },
+    { era:"edo", name:"杉田玄白", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"SCRY_GRAVE_1", abil:"登場時：山札の上から2枚を見て1枚を手札に、1枚を墓地に送る。" },
+    { era:"edo", name:"伊能忠敬", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"DRAW_MANA", abil:"登場時：1枚引き、山札の上から1枚を石高に置く。" },
+    { era:"edo", name:"葛飾北斎", civ:"農民", type:"武将", cost:3, pow:3000, kw:["奇襲"], eff:"BOUNCE", abil:"【奇襲】登場時：相手1体を手札に戻す（富嶽三十六景）。" },
+    { era:"edo", name:"歌川広重", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_1", abil:"登場時：山札の上から1枚を石高に置く。" },
+    { era:"edo", name:"二宮尊徳", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_CHECK_DRAW", abil:"登場時：自分の石高が3枚以上なら1枚引く。" },
+    { era:"edo", name:"大塩平八郎", civ:"幕府", type:"武将", cost:4, pow:4000, kw:["奇襲"], eff:"SACRIFICE_NUKE", abil:"【奇襲】登場時：味方1体を犠牲にし、相手の最強武将1体を道連れ破壊。" },
+    { era:"edo", name:"武家諸法度の発布", civ:"幕府", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"FREEZE_1", abil:"【伏兵】相手武将1体をタップし、次の相手ターン開始時もアンタップさせない。" },
+    { era:"edo", name:"生類憐れみの令", civ:"幕府", type:"呪文", cost:2, pow:0, kw:["伏兵"], eff:"TAP_1", abil:"【伏兵】相手の武将1体をタップする。" },
+    { era:"edo", name:"鎖国令の完成", civ:"幕府", type:"呪文", cost:4, pow:0, kw:["伏兵"], eff:"BOUNCE_ALL", abil:"【伏兵】相手の場の武将をすべて手札に戻す！" },
+    { era:"edo", name:"解体新書の翻訳", civ:"農民", type:"呪文", cost:2, pow:0, kw:[], eff:"DRAW_2", abil:"山札から2枚引く。" },
+    { era:"edo", name:"天保の改革", civ:"幕府", type:"呪文", cost:3, pow:0, kw:[], eff:"MANA_COUNT_BUFF", abil:"自分の石高1枚につき、味方全体のパワー＋1000！" },
+    { era:"edo", name:"異国船打払令", civ:"幕府", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"DESTROY_4500", abil:"【伏兵】パワー4500以下の相手1体を破壊。" },
+    { era:"edo", name:"日光東照宮", civ:"幕府", type:"戦場", cost:2, pow:0, kw:["戦場"], rule:"BAKUFU_POW", abil:"【戦場】「幕府」のパワー＋2000。" },
+
+    // --- 幕末・近代（武将・呪文・戦場） ---
+    { era:"modern", name:"勝海舟", civ:"幕府", type:"武将", cost:4, pow:4000, kw:["守護"], eff:"SHIELD_1", abil:"【守護】登場時：城壁が4枚以下なら1枚追加（江戸無血開城）。【守護】は攻撃不可。" },
+    { era:"modern", name:"高杉晋作", civ:"武家", type:"武将", cost:4, pow:4500, kw:["奇襲"], eff:"SHUGO_CAN_ATTACK", abil:"【奇襲】登場時：このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000（奇兵隊）。" },
+    { era:"modern", name:"大久保利通", civ:"武家", type:"武将", cost:5, pow:5000, kw:[], eff:"MANA_CALL_ANY", abil:"登場時：自分の石高から最もコストが高い武将1体をバトルゾーンに出す。" },
+    { era:"modern", name:"木戸孝允", civ:"武家", type:"武将", cost:4, pow:4000, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く。" },
+    { era:"modern", name:"伊藤博文", civ:"武家", type:"武将", cost:5, pow:5000, kw:[], eff:"MANA_2", abil:"登場時：山札の上から2枚を石高に置く（大日本帝国憲法）。" },
+    { era:"modern", name:"板垣退助", civ:"農民", type:"武将", cost:3, pow:3000, kw:[], eff:"UNTAP_SELF", abil:"登場時：他の味方武将1体をアンタップして再行動可能にする。" },
+    { era:"modern", name:"陸奥宗光", civ:"武家", type:"武将", cost:3, pow:3000, kw:[], eff:"HAND_DISCARD", abil:"登場時：相手の手札を1枚ランダムに捨てさせる。" },
+    { era:"modern", name:"野口英世", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"REVIVE", abil:"登場時：墓地から武将1枚を手札に戻す。" },
+    { era:"modern", name:"夏目漱石", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"DRAW_1", abil:"登場時：山札から1枚引く。" },
+    { era:"modern", name:"湯川秀樹", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"DECK_TOP_PLAY", abil:"登場時：山札の1番上を公開し、コスト3以下ならタダで場に出す！" },
+    { era:"modern", name:"廃藩置県の断行", civ:"武家", type:"呪文", cost:4, pow:0, kw:["伏兵"], eff:"DESTROY_4500", abil:"【伏兵】パワー4500以下の相手1体を破壊。" },
+    { era:"modern", name:"版籍奉還の奏上", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:[], eff:"MANA_TO_HAND_2", abil:"自分の石高から2枚まで手札に戻し、1枚引く。" },
+    { era:"modern", name:"学制発布の号令", civ:"農民", type:"呪文", cost:2, pow:0, kw:[], eff:"SCRY_GRAVE_1", abil:"山札の上から2枚を見て1枚を手札に、1枚を墓地に送る。" },
+    { era:"modern", name:"富岡製糸場の操業", civ:"農民", type:"呪文", cost:3, pow:0, kw:[], eff:"MANA_SUMMON_SPELL", abil:"自分の石高からコスト5以下の武将1体を場に出し、このターン【奇襲】を与える！" },
+    { era:"modern", name:"日英同盟の締結", civ:"武家", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"BUFF_1500", abil:"【伏兵】味方全体のパワー＋1500。" },
+    { era:"modern", name:"普通選挙法の成立", civ:"農民", type:"呪文", cost:3, pow:0, kw:[], eff:"UNTAP_SELF", abil:"味方武将1体をアンタップして再行動可能にする。" },
+    { era:"modern", name:"黒船来航の衝撃", civ:"幕府", type:"呪文", cost:3, pow:0, kw:["伏兵"], eff:"TAP_MANA", abil:"【伏兵】相手の石高を2枚タップする。" },
+    { era:"modern", name:"鹿鳴館", civ:"朝廷", type:"戦場", cost:2, pow:0, kw:["戦場"], rule:"KISHU_POW", abil:"【戦場】すべての【奇襲】持ちのパワー＋2000。" }
+  ];
+
+  // さらに200種類まで、重複カード名ゼロ＆それぞれ固有の時代別歴史人物・出来事で補充
+  const extraHistoricalCards = [
+    // 古代追加
+    { era:"ancient", name:"卑弥呼の鬼道", civ:"朝廷", type:"呪文", cost:2, pow:0, kw:["伏兵"], eff:"MILL_3", abil:"【伏兵】お互いの山札の上から3枚を墓地に送る。" },
+    { era:"ancient", name:"倭の五王・讃", civ:"朝廷", type:"武将", cost:4, pow:4500, kw:[], eff:"MANA_1", abil:"登場時：山札の上から1枚を石高に置く。" },
+    { era:"ancient", name:"磐井の乱の豪族", civ:"武家", type:"武将", cost:3, pow:3500, kw:["奇襲"], eff:"TAP_1", abil:"【奇襲】登場時：相手の武将1体をタップする。" },
+    { era:"ancient", name:"飛鳥寺の僧侶", civ:"寺社", type:"武将", cost:1, pow:1500, kw:[], eff:"SCRY_GRAVE_1", abil:"登場時：山札の上から2枚を見て1枚を手札に、1枚を墓地に送る。" },
+    { era:"ancient", name:"大宝律令の制定", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:[], eff:"COST_TAX", abil:"次の相手ターン中、相手の全カードのコスト＋1。" },
+    { era:"ancient", name:"和同開珎の鋳造", civ:"朝廷", type:"呪文", cost:1, pow:0, kw:[], eff:"UNTAP_MANA_1", abil:"自分のタップ中の石高を1枚アンタップする。" },
+    { era:"ancient", name:"壬申の乱の決起", civ:"武家", type:"呪文", cost:4, pow:0, kw:["伏兵"], eff:"SHUGO_CAN_ATTACK", abil:"【伏兵】このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000！" },
+    { era:"ancient", name:"天平文化の写経生", civ:"寺社", type:"武将", cost:2, pow:2000, kw:[], eff:"MILL_SELF_2", abil:"登場時：自分の山札の上から2枚を墓地に送る。" },
+    { era:"ancient", name:"坂上田村麻呂", civ:"武家", type:"武将", cost:5, pow:6000, kw:["奇襲"], eff:"DESTROY_4000", abil:"【奇襲】登場時：パワー4000以下の相手1体を破壊（征夷大将軍）。" },
+    { era:"ancient", name:"防人の歌人", civ:"農民", type:"武将", cost:2, pow:2500, kw:["守護"], eff:"SHIELD_1", abil:"【守護】登場時：城壁が4枚以下なら1枚追加。【守護】は攻撃不可。" },
+    { era:"ancient", name:"吉備真備", civ:"朝廷", type:"武将", cost:3, pow:3000, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く。" },
+    { era:"ancient", name:"日本書紀の編纂", civ:"朝廷", type:"呪文", cost:3, pow:0, kw:[], eff:"RECYCLE_SPELL", abil:"自分の墓地から呪文1枚を手札に戻す。" },
+    // 平安・鎌倉追加
+    { era:"heian", name:"紀貫之（土佐日記）", civ:"朝廷", type:"武将", cost:2, pow:2000, kw:[], eff:"DRAW_1", abil:"登場時：山札から1枚引く。" },
+    { era:"heian", name:"平将門（新皇）", civ:"武家", type:"武将", cost:5, pow:6000, kw:["奇襲","Wブレイカー"], eff:"BUFF_1500", abil:"【奇襲】【Wブレイカー】登場時：味方全体のパワー＋1500。" },
+    { era:"heian", name:"藤原純友の海賊衆", civ:"武家", type:"武将", cost:3, pow:3500, kw:["奇襲"], eff:"TAP_MANA", abil:"【奇襲】登場時：相手の石高を2枚タップする。" },
+    { era:"heian", name:"白河上皇（院政）", civ:"朝廷", type:"武将", cost:5, pow:5000, kw:[], eff:"MANA_CALL_UNIT", abil:"登場時：自分の石高からコスト4以下の武将1体を場に出す。" },
+    { era:"heian", name:"平敦盛", civ:"朝廷", type:"武将", cost:2, pow:2000, kw:["伏兵"], eff:"REVIVE", abil:"【伏兵】登場時：墓地から武将1枚を手札に戻す。" },
+    { era:"heian", name:"那須与一（扇の的）", civ:"武家", type:"武将", cost:3, pow:3000, kw:["奇襲"], eff:"DESTROY_4000", abil:"【奇襲】登場時：パワー4000以下の相手1体を破壊。" },
+    { era:"heian", name:"源頼光と四天王", civ:"武家", type:"武将", cost:4, pow:4500, kw:[], eff:"DESTROY_4500", abil:"登場時：パワー4500以下の相手1体を破壊。" },
+    { era:"heian", name:"北条泰時", civ:"幕府", type:"武将", cost:4, pow:4000, kw:["守護"], eff:"BOUNCE_DRAW", abil:"【守護】登場時：相手1体を手札に戻し1枚引く。【守護】は攻撃不可。" },
+    { era:"heian", name:"楠木正成（千早城）", civ:"武家", type:"武将", cost:4, pow:4500, kw:["守護","伏兵"], eff:"SHUGO_SELF_STRIKE", abil:"【守護】【伏兵】登場時：このターン中、この武将は【守護】でも攻撃できる！" },
+    { era:"heian", name:"新田義貞（稲村ヶ崎）", civ:"武家", type:"武将", cost:4, pow:4500, kw:["奇襲"], eff:"TAP_2", abil:"【奇襲】登場時：相手の武将2体までタップする。" },
+    { era:"heian", name:"雪舟（水墨画）", civ:"寺社", type:"武将", cost:2, pow:1500, kw:[], eff:"SCRY_GRAVE_1", abil:"登場時：山札の上から2枚を見て1枚を手札に、1枚を墓地に送る。" },
+    { era:"heian", name:"銀閣（東山文化）", civ:"寺社", type:"戦場", cost:2, pow:0, kw:["戦場"], rule:"SHUGO_POW", abil:"【戦場】すべての【守護】持ちのパワー＋2500。" },
+    // 戦国・桃山追加
+    { era:"sengoku", name:"上杉景勝", civ:"武家", type:"武将", cost:4, pow:4500, kw:["守護"], eff:"BUFF_1500", abil:"【守護】登場時：味方全体のパワー＋1500。【守護】は攻撃不可。" },
+    { era:"sengoku", name:"直江兼続（愛の前立）", civ:"武家", type:"武将", cost:3, pow:3500, kw:[], eff:"SHUGO_CAN_ATTACK", abil:"登場時：このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000！" },
+    { era:"sengoku", name:"前田慶次（天下御免）", civ:"武家", type:"武将", cost:4, pow:5000, kw:["奇襲"], eff:"SWAP_POWER", abil:"【奇襲】登場時：味方1体と相手1体のパワーをこのターン入れ替える。" },
+    { era:"sengoku", name:"石田三成", civ:"武家", type:"武将", cost:4, pow:3500, kw:[], eff:"MANA_COUNT_BUFF", abil:"登場時：自分の石高1枚につき、味方全体のパワー＋1000！" },
+    { era:"sengoku", name:"大谷吉継", civ:"武家", type:"武将", cost:3, pow:3000, kw:["守護"], eff:"DRAW_2", abil:"【守護】登場時：山札から2枚引く。【守護】は攻撃不可。" },
+    { era:"sengoku", name:"島津義弘", civ:"武家", type:"武将", cost:5, pow:6000, kw:["奇襲","Wブレイカー"], eff:"MILL_3", abil:"【奇襲】【Wブレイカー】登場時：お互いの山札の上から3枚を墓地に送る。" },
+    { era:"sengoku", name:"立花宗茂", civ:"武家", type:"武将", cost:4, pow:4500, kw:["奇襲"], eff:"UNTAP_SELF", abil:"【奇襲】登場時：他の味方武将1体をアンタップして再行動可能にする。" },
+    { era:"sengoku", name:"長宗我部元親", civ:"武家", type:"武将", cost:4, pow:4000, kw:[], eff:"DECK_TOP_PLAY", abil:"登場時：山札の1番上を公開し、コスト3以下ならタダで場に出す！" },
+    { era:"sengoku", name:"斎藤道三（美濃の蝮）", civ:"武家", type:"武将", cost:4, pow:4000, kw:["伏兵"], eff:"HAND_DISCARD", abil:"【伏兵】登場時：相手の手札を1枚ランダムに捨てさせる。" },
+    { era:"sengoku", name:"浅井長政", civ:"武家", type:"武将", cost:3, pow:3500, kw:[], eff:"SHIELD_SWAP", abil:"登場時：自分の城壁1枚を手札に加え、手札1枚を城壁に仕込む。" },
+    { era:"sengoku", name:"お市の方", civ:"武家", type:"武将", cost:2, pow:2000, kw:[], eff:"SHIELD_1", abil:"登場時：城壁が4枚以下なら1枚追加。" },
+    { era:"sengoku", name:"大坂城（黄金の茶室）", civ:"武家", type:"戦場", cost:3, pow:0, kw:["戦場"], rule:"BUKE_CHOTEI", abil:"【戦場】「武家」と「朝廷」のパワー＋1500。" },
+    // 江戸追加
+    { era:"edo", name:"徳川綱吉", civ:"幕府", type:"武将", cost:3, pow:2500, kw:[], eff:"SHIELD_1", abil:"登場時：城壁が4枚以下なら1枚追加。" },
+    { era:"edo", name:"新井白石", civ:"幕府", type:"武将", cost:3, pow:3000, kw:[], eff:"DRAW_MANA", abil:"登場時：1枚引き、山札の上から1枚を石高に置く（正徳の治）。" },
+    { era:"edo", name:"田沼意次", civ:"幕府", type:"武将", cost:3, pow:3000, kw:[], eff:"MANA_TO_HAND_2", abil:"登場時：自分の石高から2枚まで手札に戻し、1枚引く（株仲間の奨励）。" },
+    { era:"edo", name:"松平定信", civ:"幕府", type:"武将", cost:4, pow:4000, kw:["守護"], eff:"COST_TAX", abil:"【守護】登場時：次の相手ターン中、相手の全カードのコスト＋1（寛政の改革）。【守護】は攻撃不可。" },
+    { era:"edo", name:"水野忠邦", civ:"幕府", type:"武将", cost:3, pow:3500, kw:[], eff:"HAND_DISCARD", abil:"登場時：相手の手札を1枚ランダムに捨てさせる。" },
+    { era:"edo", name:"平賀源内（エレキテル）", civ:"農民", type:"武将", cost:2, pow:2000, kw:["奇襲"], eff:"TAP_1", abil:"【奇襲】登場時：相手の武将1体をタップする。" },
+    { era:"edo", name:"本居宣長（古事記伝）", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"SALVAGE_2", abil:"登場時：自分の墓地からカードを2枚まで手札に回収する。" },
+    { era:"edo", name:"シーボルト（鳴滝塾）", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く。" },
+    { era:"edo", name:"近藤勇（新選組局長）", civ:"幕府", type:"武将", cost:4, pow:5000, kw:["守護"], eff:"SHUGO_SELF_STRIKE", abil:"【守護】登場時：このターン中、この武将は【守護】でも攻撃できる！" },
+    { era:"edo", name:"沖田総司", civ:"幕府", type:"武将", cost:3, pow:3500, kw:["奇襲"], eff:"DESTROY_4000", abil:"【奇襲】登場時：パワー4000以下の相手1体を破壊。" },
+    { era:"edo", name:"五街道の整備", civ:"幕府", type:"呪文", cost:2, pow:0, kw:[], eff:"MANA_1", abil:"山札の上から1枚を石高に置き、1枚引く。" },
+    { era:"edo", name:"出島（長崎貿易）", civ:"幕府", type:"戦場", cost:2, pow:0, kw:["戦場"], rule:"BAKUFU_POW", abil:"【戦場】「幕府」のパワー＋2000。" },
+    // 幕末・近代追加
+    { era:"modern", name:"桂小五郎", civ:"武家", type:"武将", cost:3, pow:3000, kw:["伏兵"], eff:"BOUNCE_DRAW", abil:"【伏兵】登場時：相手1体を手札に戻し1枚引く。" },
+    { era:"modern", name:"岩倉具視", civ:"朝廷", type:"武将", cost:4, pow:4000, kw:[], eff:"MANA_CALL_UNIT", abil:"登場時：自分の石高からコスト4以下の武将1体を場に出す。" },
+    { era:"modern", name:"渋沢栄一（日本資本主義の父）", civ:"農民", type:"武将", cost:4, pow:4000, kw:[], eff:"MANA_2", abil:"登場時：山札の上から2枚を石高に置く。" },
+    { era:"modern", name:"津田梅子", civ:"農民", type:"武将", cost:2, pow:2000, kw:[], eff:"MANA_CHECK_DRAW", abil:"登場時：自分の石高が3枚以上なら1枚引く。" },
+    { era:"modern", name:"与謝野晶子", civ:"農民", type:"武将", cost:2, pow:1500, kw:[], eff:"RECYCLE_SPELL", abil:"登場時：自分の墓地から呪文1枚を手札に戻す。" },
+    { era:"modern", name:"東郷平八郎", civ:"武家", type:"武将", cost:6, pow:7000, kw:["Wブレイカー"], eff:"TAP_2", abil:"【Wブレイカー】登場時：相手の武将2体までタップする（丁字戦法）。" },
+    { era:"modern", name:"小村寿太郎", civ:"武家", type:"武将", cost:3, pow:3000, kw:[], eff:"TAP_MANA", abil:"登場時：相手の石高を2枚タップする。" },
+    { era:"modern", name:"原敬（平民宰相）", civ:"農民", type:"武将", cost:4, pow:4000, kw:[], eff:"BUFF_1500", abil:"登場時：味方全体のパワー＋1500。" },
+    { era:"modern", name:"吉野作造（民本主義）", civ:"農民", type:"武将", cost:3, pow:2500, kw:[], eff:"DRAW_2", abil:"登場時：山札から2枚引く。" },
+    { era:"modern", name:"新渡戸稲造（武士道）", civ:"農民", type:"武将", cost:3, pow:3000, kw:["守護"], eff:"SHUGO_CAN_ATTACK", abil:"【守護】登場時：このターン中、自分の【守護】持ち武将も攻撃でき、パワー＋1000！" },
+    { era:"modern", name:"吉田茂", civ:"幕府", type:"武将", cost:4, pow:4000, kw:["守護"], eff:"SHIELD_1", abil:"【守護】登場時：城壁が4枚以下なら1枚追加。【守護】は攻撃不可。" },
+    { era:"modern", name:"日本国憲法の公布", civ:"農民", type:"呪文", cost:4, pow:0, kw:["逆転"], eff:"SHIELD_2_DRAW", abil:"【逆転】自分の城壁を最大2枚追加し、2枚引く！" }
+  ];
+
+  const allExtra = [...uniqueCatalog, ...extraHistoricalCards];
+  let idx = Object.keys(DB).length + 1;
+  for (const item of allExtra) {
+    if (Object.keys(DB).length >= 200) break;
+    if (Object.values(DB).some(x => x.name === item.name)) continue;
+    const id = "c_" + idx++;
+    const rar = item.cost >= 5 ? "SR" : (item.cost >= 3 ? "R" : "C");
+    DB[id] = {
+      id,
+      era: item.era,
+      name: item.name,
+      civ: item.civ,
+      type: item.type,
+      rar,
+      cost: item.cost,
+      pow: item.pow,
+      kw: item.kw || [],
+      eff: item.eff,
+      rule: item.rule,
+      abil: item.abil,
+      hist: `【${ERA_NAMES[item.era]}】${item.name}にまつわる日本史の人物・出来事。`
+    };
+  }
+})();
+
+// ==========================================
+// 2. セーブデータ（勝利数・マイデッキ3枠）
+// ==========================================
+const SAVE_KEY = "nihonshi_lite_200_v7_unique";
+const RECIPES = {
+  sengoku: ["c1_scout","c1_scout","c1_guardian_spell","c1_guardian_spell","mill_sanada_ambush","mill_sanada_ambush","mana_toyotomi_gold","mana_toyotomi_gold","mana_kaga_hyakumangoku","sp_honnoji_fire","sp_sekigahara_ghost","sp_sengoku_monk","nobunaga","nobunaga","mitsuhide","mitsuhide","hideyoshi","hideyoshi","shingen","shingen","kenshin","kenshin","ashigaru","ashigaru","ashigaru","ikkoshu","ikkoshu","honnoji","honnoji","okehazama","okehazama","hinawa","hinawa","rakuichi","rakuichi","gokenin","gokenin","shinden","shinden","sp_sekigahara"],
+  edo: ["c1_guardian_spell","c1_guardian_spell","c1_terakoya","c1_terakoya","mill_inoh_map","mill_inoh_map","mana_kaga_hyakumangoku","mana_shogun_power","mana_shogun_power","sp_taisei_rev","sp_daibutsu","ieyasu","ieyasu","ieyasu","tadakatsu","tadakatsu","tadakatsu","yoshimune","yoshimune","yoshimune","amakusa","amakusa","shinden","shinden","shinden","doshin","doshin","doshin","edo_castle","edo_castle","sankin","sankin","meyasubako","meyasubako","kenshin","kenshin","gokenin","gokenin","taisei","sp_kamikaze"],
+  genpei: ["c1_rice_tax","c1_rice_tax","c1_terakoya","c1_terakoya","mill_heike_ghost","mill_heike_ghost","mill_kukai_sutra","mill_kukai_sutra","mana_ashikaga_trade","mana_ashikaga_trade","sp_kamikaze","sp_koyasan","sp_heike_crab","yoshitsune","yoshitsune","yoshitsune","benkei","benkei","benkei","yoritomo","yoritomo","kiyomori","kiyomori","gokenin","gokenin","gokenin","dannoura","dannoura","murasaki","murasaki","tokimune","tokimune","goseibai","goseibai","ashigaru","ashigaru","doshin","doshin","taisei","sp_meiji_ishin"],
+  bakumatsu: ["c1_scout","c1_scout","c1_jomon_hunter","c1_jomon_hunter","mill_kojiki","mill_kojiki","mana_zaibatsu","mana_zaibatsu","mana_shogun_power","sp_meiji_ishin","sp_yasukuni_spirit","sp_itako","sp_sekigahara","ryoma","ryoma","ryoma","saigo","saigo","hijikata","hijikata","hijikata","perry","perry","ikedaya","ikedaya","taisei","taisei","fukuzawa","fukuzawa","shinkansen","shinkansen","shinden","shinden","ashigaru","ashigaru","hinawa","hinawa","rakuichi","sankin","sp_tenka_fubu"]
+};
+
+let activeSlot = 0;
+let save = {
+  wins: 0,
+  decks: [
+    { name: "マイデッキ1（戦国逆転）", cards: [...RECIPES.sengoku] },
+    { name: "マイデッキ2（江戸鉄壁）", cards: [...RECIPES.edo] },
+    { name: "マイデッキ3（幕末維新）", cards: [...RECIPES.bakumatsu] }
+  ]
+};
+
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (s && Array.isArray(s.decks) && s.decks.length === 3) save = s;
+  } catch(e) {}
+  updateTopUI();
+  updateDeckSelectUI();
+}
+function writeSave() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  updateTopUI();
+  updateDeckSelectUI();
+}
+function updateTopUI() {
+  document.getElementById("ui-wins").textContent = save.wins || 0;
+}
+function updateDeckSelectUI() {
+  for (let i = 0; i < 3; i++) {
+    const d = save.decks[i];
+    const opt = document.getElementById("opt-custom-" + i);
+    const btn = document.getElementById("slot-btn-" + i);
+    if (opt) opt.textContent = `★ ${d.name}（${d.cards.length}枚）`;
+    if (btn) btn.textContent = `${i + 1}: ${d.name}`;
+  }
+}
+
+function openTab(name) {
+  document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", ["battle","builder"][i] === name));
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (name === "builder") renderBuilder();
+}
+
+function switchSlot(idx) {
+  activeSlot = idx;
+  for (let i = 0; i < 3; i++) document.getElementById("slot-btn-" + i).classList.toggle("active", i === idx);
+  renderBuilder();
+}
+
+function renameDeck(val) {
+  save.decks[activeSlot].name = val.trim() || `マイデッキ${activeSlot + 1}`;
+  updateDeckSelectUI();
+}
+
+// ==========================================
+// 3. デッキ編集（全200種・種類別ビジュアル）
+// ==========================================
+
+// ==========================================
+// 2.5 全200種専用・和風歴史イラスト（SVGアート）ジェネレーター
+// ==========================================
+function getCardArtSVG(c) {
+  const civPal = {
+    "武家": ["#7f1d1d", "#dc2626", "#fca5a5", "#fde047"],
+    "朝廷": ["#713f12", "#ca8a04", "#fef08a", "#f472b6"],
+    "幕府": ["#1e3a8a", "#2563eb", "#93c5fd", "#fde047"],
+    "寺社": ["#4c1d95", "#7c3aed", "#d8b4fe", "#fde047"],
+    "農民": ["#14532d", "#16a34a", "#86efac", "#fde047"]
+  };
+  const [bg1, bg2, fg, acc] = civPal[c.civ] || ["#27272a", "#52525b", "#e4e4e7", "#fde047"];
+  let hash = 0;
+  for (let i = 0; i < c.id.length; i++) hash = ((hash << 5) - hash) + c.id.charCodeAt(i);
+  const h = Math.abs(hash);
+  const gid = "g_" + c.id.replace(/[^a-zA-Z0-9]/g, "");
+
+  // 固有モチーフ判定（主要キャラ・呪文・戦場は専用イラスト、それ以外も時代×勢力×ハッシュで変化）
+  let motif = "";
+  const id = c.id;
+  if (id === "nobunaga" || id === "sp_tenka_fubu") {
+    // 織田信長：南蛮マント・織田木瓜紋・火縄銃の閃光と炎
+    motif = `<circle cx="100" cy="48" r="34" fill="${acc}" opacity="0.22"/>
+      <path d="M55,95 L72,46 L100,38 L128,46 L145,95 Z" fill="#18181b" stroke="${acc}" stroke-width="2"/>
+      <circle cx="100" cy="30" r="11" fill="#fed7aa"/>
+      <path d="M84,22 Q100,10 116,22 L112,27 Q100,20 88,27 Z" fill="#18181b"/>
+      <line x1="40" y1="68" x2="155" y2="35" stroke="#e5e7eb" stroke-width="3.5"/>
+      <polygon points="155,35 174,26 164,37 176,43" fill="${acc}"/>
+      <circle cx="100" cy="64" r="9" fill="none" stroke="${acc}" stroke-width="1.8"/>`;
+  } else if (id === "mitsuhide" || id === "honnoji" || id === "sp_honnoji_fire") {
+    // 本能寺・明智光秀：燃え上がる五重塔と水色桔梗紋
+    motif = `<path d="M35,95 Q55,40 75,78 Q95,22 115,75 Q135,35 165,95 Z" fill="#f97316" opacity="0.85"/>
+      <path d="M55,95 Q80,35 100,72 Q120,30 145,95 Z" fill="${acc}" opacity="0.9"/>
+      <polygon points="82,95 88,42 100,26 112,42 118,95" fill="#18181b" stroke="#fca5a5" stroke-width="1.5"/>
+      <line x1="76" y1="52" x2="124" y2="52" stroke="#18181b" stroke-width="4"/>
+      <line x1="80" y1="68" x2="120" y2="68" stroke="#18181b" stroke-width="4"/>`;
+  } else if (id === "hideyoshi") {
+    // 豊臣秀吉：金の千成瓢箪と黄金の太陽
+    motif = `<circle cx="100" cy="48" r="36" fill="${acc}" opacity="0.32"/>
+      <ellipse cx="100" cy="34" rx="12" ry="11" fill="${acc}" stroke="#78350f" stroke-width="2"/>
+      <ellipse cx="100" cy="62" rx="18" ry="17" fill="${acc}" stroke="#78350f" stroke-width="2"/>
+      <path d="M86,47 Q100,43 114,47" stroke="#dc2626" stroke-width="3" fill="none"/>
+      <path d="M62,75 Q100,60 138,75" stroke="#fef08a" stroke-width="2" fill="none"/>`;
+  } else if (id === "shingen") {
+    // 武田信玄：諏訪法性兜（白髪・角）と軍配団扇
+    motif = `<path d="M60,92 Q100,45 140,92 Z" fill="#991b1b" stroke="${acc}" stroke-width="2"/>
+      <circle cx="100" cy="40" r="14" fill="#18181b"/>
+      <path d="M84,34 Q68,16 74,12 Q86,24 92,30 Z" fill="${acc}"/>
+      <path d="M116,34 Q132,16 126,12 Q114,24 108,30 Z" fill="${acc}"/>
+      <ellipse cx="138" cy="54" rx="14" ry="18" fill="#18181b" stroke="${acc}" stroke-width="2"/>
+      <line x1="138" y1="36" x2="138" y2="85" stroke="${acc}" stroke-width="2.5"/>`;
+  } else if (id === "kenshin") {
+    // 上杉謙信：白頭巾と「毘」の旗印・太刀
+    motif = `<rect x="44" y="16" width="28" height="62" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+      <text x="58" y="54" font-size="22" font-weight="900" fill="#1e293b" text-anchor="middle">毘</text>
+      <path d="M82,92 L92,35 Q108,22 124,35 L134,92 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="118" y1="82" x2="162" y2="22" stroke="#e2e8f0" stroke-width="3.5"/>`;
+  } else if (id === "ieyasu" || id === "edo_castle") {
+    // 徳川家康・江戸城：三つ葉葵の輪と大天守閣
+    motif = `<polygon points="56,92 68,54 132,54 144,92" fill="#44403c" stroke="#a8a29e" stroke-width="1.5"/>
+      <polygon points="74,54 84,30 116,30 126,54" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+      <polygon points="68,32 100,14 132,32" fill="#1e293b" stroke="${acc}" stroke-width="1.5"/>
+      <circle cx="100" cy="73" r="12" fill="none" stroke="${acc}" stroke-width="2.2"/>`;
+  } else if (id === "yoshitsune" || id === "dannoura") {
+    // 源義経・壇ノ浦：荒波と八艘飛びのシルエット＋扇の的
+    motif = `<path d="M15,82 Q45,62 75,82 T135,82 T195,82 L195,98 L15,98 Z" fill="#1d4ed8" opacity="0.85"/>
+      <path d="M35,55 Q95,12 152,48" fill="none" stroke="${acc}" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="145,42 168,32 162,56" fill="#dc2626" stroke="${acc}" stroke-width="1.5"/>
+      <circle cx="158" cy="44" r="4" fill="${acc}"/>`;
+  } else if (id === "himiko" || id === "dogu") {
+    // 卑弥呼・古代：銅鏡と勾玉・太陽の環
+    motif = `<circle cx="100" cy="50" r="30" fill="#d97706" stroke="${acc}" stroke-width="3"/>
+      <circle cx="100" cy="50" r="18" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <path d="M55,34 C42,34 42,64 58,64 C66,64 64,52 56,50 C52,48 54,40 60,40 Z" fill="#10b981"/>
+      <path d="M145,34 C158,34 158,64 142,64 C134,64 136,52 144,50 C148,48 146,40 140,40 Z" fill="#10b981"/>`;
+  } else if (id === "sp_daibutsu" || id === "ganjin") {
+    // 大仏開眼・鑑真：光背（後光）と蓮華座
+    motif = `<circle cx="100" cy="46" r="34" fill="none" stroke="${acc}" stroke-width="2.5" stroke-dasharray="5 3"/>
+      <circle cx="100" cy="44" r="14" fill="#d97706" stroke="${acc}" stroke-width="1.5"/>
+      <path d="M74,84 Q100,56 126,84 Z" fill="#b45309" stroke="${acc}" stroke-width="1.5"/>
+      <ellipse cx="100" cy="86" rx="34" ry="8" fill="#f472b6" opacity="0.8"/>`;
+  } else if (id === "ryoma" || id === "perry" || id === "sp_meiji_ishin") {
+    // 坂本龍馬・黒船・明治維新：黒船の蒸気船と日の出
+    motif = `<circle cx="145" cy="30" r="16" fill="#dc2626" opacity="0.85"/>
+      <path d="M25,84 Q65,74 105,84 T185,84 L185,98 L25,98 Z" fill="#0369a1"/>
+      <polygon points="48,78 62,60 142,60 154,78" fill="#18181b" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="92" y="34" width="10" height="26" fill="#334155"/>
+      <path d="M97,32 Q112,20 132,24" stroke="#e2e8f0" stroke-width="4" fill="none" opacity="0.7"/>`;
+  } else if (id === "sp_kamikaze") {
+    // 神風の暴風雨：渦巻く暴風と雷光
+    motif = `<path d="M30,50 Q100,10 170,50 Q100,90 30,50 Z" fill="none" stroke="#bae6fd" stroke-width="3"/>
+      <path d="M50,50 Q100,25 150,50 Q100,75 50,50 Z" fill="none" stroke="${acc}" stroke-width="2.5"/>
+      <polyline points="105,14 90,48 112,48 94,86" fill="none" stroke="${acc}" stroke-width="3.5"/>`;
+  } else if (id === "shinkansen") {
+    // 東海道新幹線0系：富士山と流線型車両
+    motif = `<polygon points="20,88 72,22 96,22 148,88" fill="#1d4ed8"/>
+      <polygon points="62,36 72,22 96,22 106,36 92,32 84,38 76,32" fill="#ffffff"/>
+      <path d="M35,84 L155,84 Q178,84 178,72 Q178,62 152,62 L35,62 Z" fill="#f8fafc" stroke="#0284c7" stroke-width="2"/>
+      <rect x="35" y="70" width="138" height="6" fill="#0284c7"/>`;
+  } else if (c.type === "呪文") {
+    // 呪文カード汎用和風イラスト：巻物・陣太鼓・雷雲・御札のバリエーション
+    const v = h % 4;
+    if (v === 0) {
+      // 巻物と龍気
+      motif = `<rect x="52" y="28" width="96" height="44" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <rect x="44" y="24" width="10" height="52" rx="3" fill="#78350f"/>
+        <rect x="146" y="24" width="10" height="52" rx="3" fill="#78350f"/>
+        <path d="M66,50 Q85,34 100,50 T134,50" fill="none" stroke="#dc2626" stroke-width="3"/>`;
+    } else if (v === 1) {
+      // 軍配・采配と稲妻
+      motif = `<polyline points="75,15 62,48 80,48 66,85" fill="none" stroke="${acc}" stroke-width="3"/>
+        <polyline points="130,15 117,48 135,48 121,85" fill="none" stroke="${acc}" stroke-width="3"/>
+        <circle cx="100" cy="50" r="20" fill="${bg2}" stroke="${acc}" stroke-width="2.5"/>`;
+    } else if (v === 2) {
+      // 燃える矢文・火計
+      motif = `<path d="M45,88 Q75,30 100,65 Q125,25 155,88 Z" fill="#f97316" opacity="0.85"/>
+        <line x1="40" y1="75" x2="155" y2="25" stroke="#fef08a" stroke-width="3"/>
+        <polygon points="155,25 140,24 148,36" fill="#fef08a"/>`;
+    } else {
+      // 陰陽・五芒星陣
+      motif = `<circle cx="100" cy="50" r="32" fill="none" stroke="${acc}" stroke-width="2"/>
+        <polygon points="100,20 118,76 70,42 130,42 82,76" fill="none" stroke="#fef08a" stroke-width="2"/>`;
+    }
+  } else if (c.type === "戦場") {
+    // 戦場カード汎用和風イラスト：城郭・鳥居・陣幕と山並み
+    motif = `<polygon points="15,92 65,36 115,92" fill="#1e293b" opacity="0.8"/>
+      <polygon points="85,92 138,30 188,92" fill="#0f172a" opacity="0.9"/>
+      <path d="M40,24 Q100,36 160,24 L160,42 Q100,52 40,42 Z" fill="${bg2}" stroke="${acc}" stroke-width="2"/>
+      <line x1="65" y1="44" x2="65" y2="90" stroke="${acc}" stroke-width="2"/>
+      <line x1="135" y1="44" x2="135" y2="90" stroke="${acc}" stroke-width="2"/>`;
+  } else {
+    // 武将カード汎用和風イラスト：時代ごとの兜・烏帽子・刀・家紋の多彩な組み合わせ
+    const hatType = h % 3;
+    const wpnType = (h >> 2) % 3;
+    let head = "";
+    if (c.era === "heian" || c.civ === "朝廷") {
+      // 烏帽子・冠
+      head = `<path d="M84,42 L90,16 L110,16 L116,42 Z" fill="#18181b" stroke="${acc}" stroke-width="1.5"/>`;
+    } else if (c.era === "modern") {
+      // 陣笠・維新志士風
+      head = `<polygon points="72,38 100,24 128,38" fill="#18181b" stroke="${acc}" stroke-width="1.8"/>`;
+    } else {
+      // 戦国兜＋鍬形（三日月前立て）
+      head = `<path d="M80,42 Q100,22 120,42 Z" fill="#18181b" stroke="${acc}" stroke-width="1.5"/>
+        <path d="M82,22 Q100,40 118,22 Q100,32 82,22 Z" fill="${acc}"/>`;
+    }
+    let weapon = "";
+    if (wpnType === 0) {
+      // 日本刀
+      weapon = `<line x1="48" y1="84" x2="152" y2="20" stroke="#f8fafc" stroke-width="3.5"/>
+        <line x1="62" y1="66" x2="74" y2="82" stroke="${acc}" stroke-width="3"/>`;
+    } else if (wpnType === 1) {
+      // 十文字槍
+      weapon = `<line x1="136" y1="92" x2="136" y2="14" stroke="#e2e8f0" stroke-width="3"/>
+        <line x1="122" y1="28" x2="150" y2="28" stroke="${acc}" stroke-width="3"/>`;
+    } else {
+      // 和弓と矢
+      weapon = `<path d="M62,16 Q38,50 62,88" fill="none" stroke="${acc}" stroke-width="3"/>
+        <line x1="62" y1="16" x2="62" y2="88" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="45" y1="52" x2="156" y2="52" stroke="#fef08a" stroke-width="2.5"/>`;
+    }
+    const crest = hatType === 0
+      ? `<circle cx="100" cy="48" r="32" fill="none" stroke="${acc}" stroke-width="1.5" opacity="0.45"/>`
+      : `<polygon points="100,16 132,48 100,80 68,48" fill="none" stroke="${acc}" stroke-width="1.5" opacity="0.45"/>`;
+    motif = `${crest}
+      <path d="M64,94 L76,52 L124,52 L136,94 Z" fill="#18181b" stroke="${fg}" stroke-width="1.5"/>
+      <circle cx="100" cy="42" r="11" fill="#fed7aa"/>
+      ${head}
+      ${weapon}`;
+  }
+
+  return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/>
+        <stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="200" height="100" fill="url(#${gid})"/>
+    <circle cx="${30 + (h % 140)}" cy="22" r="28" fill="${acc}" opacity="0.12"/>
+    ${motif}
+  </svg>`;
+}
+
+function cardHTML(c, cost, pow, sel = false, extra = "") {
+  const typeBadge = `<span class="badge-type bt-${c.type}">${c.type}</span>`;
+  return `<div class="card civ-${c.civ} type-${c.type} ${sel ? 'selected' : ''} ${extra}">
+    <div class="c-head"><span class="c-cost">${cost}</span><span class="c-name">${c.name}</span></div>
+    <div class="c-meta"><span>${ERA_NAMES[c.era]}</span><span>${c.civ}[${c.rar}]</span></div>
+    <div class="c-art">${getCardArtSVG(c)}</div>
+    <div class="c-body"><span class="c-kw">${c.kw.join("・")}</span> ${c.abil}</div>
+    <div class="c-foot">${typeBadge}${c.type === "武将" ? `<span class="c-pow">${pow}</span>` : `<span style="color:#fde047;">${c.type === "呪文" ? "使い切り" : "常駐"}</span>`}</div>
+  </div>`;
+}
+
+function openCardDetailModal(c, mode = "view") {
+  const box = document.getElementById("cd-zoom-box");
+  box.className = `zoom-card civ-${c.civ} type-${c.type}`;
+  document.getElementById("cd-cost").textContent = c.cost;
+  document.getElementById("cd-name").textContent = c.name;
+  document.getElementById("cd-era-civ").textContent = `${ERA_NAMES[c.era]} ／ ${c.civ}`;
+  const tIcon = c.type === "呪文" ? "📜 呪文" : (c.type === "戦場" ? "🏯 戦場" : "⚔️ 武将");
+  document.getElementById("cd-type-rar").textContent = `${tIcon} [${c.rar}]`;
+  document.getElementById("cd-art").innerHTML = getCardArtSVG(c);
+  document.getElementById("cd-abil").textContent = c.abil;
+  document.getElementById("cd-kw").textContent = c.kw.length ? "能力: " + c.kw.join("・") : "通常能力";
+  const powEl = document.getElementById("cd-pow");
+  if (c.type === "武将") {
+    powEl.style.display = "inline-block";
+    powEl.textContent = "パワー " + c.pow;
+  } else {
+    powEl.style.display = "none";
+  }
+  document.getElementById("cd-hist").textContent = c.hist;
+
+  const actEl = document.getElementById("cd-actions");
+  actEl.innerHTML = "";
+  if (mode === "builder") {
+    const curCards = save.decks[activeSlot].cards;
+    const inD = curCards.filter(x => x === c.id).length;
+    const addBtn = document.createElement("button");
+    addBtn.className = "btn-go";
+    addBtn.style.padding = "8px";
+    addBtn.style.fontSize = "0.88rem";
+    addBtn.textContent = `＋ デッキに追加（現在 ${inD}/4枚・計${curCards.length}/40枚）`;
+    addBtn.disabled = (inD >= 4 || curCards.length >= 40);
+    if (addBtn.disabled) addBtn.style.opacity = "0.45";
+    addBtn.onclick = () => {
+      if (curCards.filter(x => x === c.id).length < 4 && curCards.length < 40) {
+        curCards.push(c.id);
+        renderBuilder();
+        openCardDetailModal(c, "builder");
+      }
+    };
+    actEl.appendChild(addBtn);
+
+    if (inD > 0) {
+      const remBtn = document.createElement("button");
+      remBtn.style.background = "#7f1d1d";
+      remBtn.style.borderColor = "#ef4444";
+      remBtn.style.fontWeight = "bold";
+      remBtn.style.cursor = "pointer";
+      remBtn.textContent = "－ 1枚外す";
+      remBtn.onclick = () => {
+        remDeck(c.id);
+        openCardDetailModal(c, "builder");
+      };
+      actEl.appendChild(remBtn);
+    }
+  }
+  document.getElementById("card-detail-modal").style.display = "flex";
+}
+
+function closeCardDetailModal() {
+  document.getElementById("card-detail-modal").style.display = "none";
+}
+
+function openDeckInspectModal(selId) {
+  const key = document.getElementById(selId).value;
+  let title = "";
+  let ids = [];
+  if (key.startsWith("custom_")) {
+    const idx = parseInt(key.split("_")[1], 10) || 0;
+    title = save.decks[idx].name;
+    ids = [...save.decks[idx].cards];
+  } else {
+    const opt = document.querySelector(`#${selId} option[value="${key}"]`);
+    title = opt ? opt.textContent : key;
+    ids = [...(RECIPES[key] || [])];
+  }
+  document.getElementById("g-modal-title").textContent = `📚 ${title}（${ids.length}枚）※カードをタップで詳細表示`;
+  const list = document.getElementById("g-modal-list");
+  list.innerHTML = "";
+  const sorted = ids.map(id => DB[id]).filter(Boolean).sort((a, b) => a.cost - b.cost);
+  if (sorted.length === 0) {
+    list.innerHTML = '<div style="color:#a8a29e; font-size:0.85rem; grid-column:1/-1; text-align:center; padding:30px 0;">カードが入っていません。</div>';
+  } else {
+    sorted.forEach(c => {
+      const w = document.createElement("div");
+      w.innerHTML = cardHTML(c, c.cost, c.pow);
+      w.firstChild.onclick = () => openCardDetailModal(c, "view");
+      list.appendChild(w.firstChild);
+    });
+  }
+  document.getElementById("grave-modal").style.display = "flex";
+}
+
+function renderBuilder() {
+  const curDeckObj = save.decks[activeSlot];
+  const curCards = curDeckObj.cards;
+  document.getElementById("b-deck-name").value = curDeckObj.name;
+
+  const era = document.getElementById("f-era").value;
+  const typ = document.getElementById("f-type").value;
+  const civ = document.getElementById("f-civ").value;
+  const txt = document.getElementById("f-txt").value.trim();
+
+  const poolEl = document.getElementById("pool-list");
+  poolEl.innerHTML = "";
+  const filtered = Object.values(DB).filter(c => {
+    if (era !== "ALL" && c.era !== era) return false;
+    if (typ !== "ALL" && c.type !== typ) return false;
+    if (civ !== "ALL" && c.civ !== civ) return false;
+    if (txt && !c.name.includes(txt) && !c.abil.includes(txt)) return false;
+    return true;
+  });
+
+  filtered.forEach(c => {
+    const inD = curCards.filter(x => x === c.id).length;
+    const wrap = document.createElement("div");
+    wrap.style.display = "flex";
+    wrap.style.flexDirection = "column";
+    wrap.style.gap = "2px";
+    wrap.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.65rem; color:#93c5fd; padding:0 2px;">
+      <span>${inD}/4枚</span>
+      <button type="button" style="background:#15803d; border:1px solid #4ade80; color:#fff; padding:0 6px; font-size:0.68rem; border-radius:3px; cursor:pointer;" onclick="event.stopPropagation(); quickAddDeck('${c.id}')">＋追加</button>
+    </div>` + cardHTML(c, c.cost, c.pow);
+    wrap.onclick = () => openCardDetailModal(c, "builder");
+    poolEl.appendChild(wrap);
+  });
+
+  const dEl = document.getElementById("deck-list");
+  dEl.innerHTML = "";
+  const map = {};
+  curCards.forEach(id => map[id] = (map[id] || 0) + 1);
+  Object.keys(map).sort((a, b) => DB[a].cost - DB[b].cost).forEach(id => {
+    const c = DB[id];
+    const row = document.createElement("div");
+    row.className = "d-row";
+    row.style.cursor = "pointer";
+    const tag = c.type === "呪文" ? "📜" : (c.type === "戦場" ? "🏯" : "⚔️");
+    row.innerHTML = `<span style="flex:1;" onclick="openCardDetailModal(DB['${id}'], 'builder')">${tag}[${c.cost}] ${c.name} ×${map[id]} <span style="color:#93c5fd;font-size:0.7rem;">🔍</span></span><button style="background:#7f1d1d; padding:2px 8px; cursor:pointer;" onclick="event.stopPropagation(); remDeck('${id}')">－</button>`;
+    dEl.appendChild(row);
+  });
+  document.getElementById("b-count").textContent = `${curCards.length} / 40枚`;
+  updateDeckSelectUI();
+}
+
+function quickAddDeck(id) {
+  const curCards = save.decks[activeSlot].cards;
+  const inD = curCards.filter(x => x === id).length;
+  if (inD >= 4 || curCards.length >= 40) return;
+  curCards.push(id);
+  renderBuilder();
+}
+
+function remDeck(id) {
+  const curCards = save.decks[activeSlot].cards;
+  const i = curCards.indexOf(id);
+  if (i !== -1) { curCards.splice(i, 1); renderBuilder(); }
+}
+function clearDeck() {
+  save.decks[activeSlot].cards = [];
+  renderBuilder();
+}
+function autoFillDeck() {
+  const curCards = save.decks[activeSlot].cards;
+  const ids = Object.keys(DB);
+  while (curCards.length < 40) {
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    const inD = curCards.filter(x => x === id).length;
+    if (inD < 4) curCards.push(id);
+  }
+  renderBuilder();
+}
+function saveDeck() {
+  const curDeckObj = save.decks[activeSlot];
+  if (curDeckObj.cards.length !== 40) {
+    return alert(`ちょうど40枚にしてください（現在${curDeckObj.cards.length}枚）`);
+  }
+  writeSave();
+  alert(`✅ 「${curDeckObj.name}」を保存しました！`);
+}
+
+// ==========================================
+// 4. バトル進行エンジン（CPU・同じPC2人・異なるPCオンライン対応）
+// ==========================================
+let G = null;
+let peer = null;
+let conn = null;
+let mySeat = 0; // オンライン時はホスト=0, ゲスト=1。ローカル2P時はアクティブプレイヤーに追従
+
+let onlineReadyData = null; // { isHost, myDeckIds, oppDeckIds }
+
+function setNetUI(level, title, desc) {
+  const lamp = document.getElementById("net-lamp");
+  const monitor = document.getElementById("net-monitor");
+  const tEl = document.getElementById("net-step-title");
+  const dEl = document.getElementById("net-status");
+  if (!lamp || !monitor || !tEl || !dEl) return;
+
+  const colors = {
+    wait:  { c: "#eab308", bg: "#09090b" },
+    busy:  { c: "#38bdf8", bg: "#0c192c" },
+    ok:    { c: "#22c55e", bg: "#052e16" },
+    err:   { c: "#ef4444", bg: "#2a0a0a" }
+  };
+  const cfg = colors[level] || colors.wait;
+  lamp.style.background = cfg.c;
+  lamp.style.boxShadow = `0 0 10px ${cfg.c}`;
+  monitor.style.borderColor = cfg.c;
+  monitor.style.background = cfg.bg;
+  tEl.style.color = cfg.c;
+  tEl.textContent = title;
+  dEl.innerHTML = desc;
+}
+
+function onModeChange() {
+  const mode = document.getElementById("sel-cpu-deck").value;
+  onlineReadyData = null;
+  document.getElementById("local-friend-box").style.display = (mode === "friend_local") ? "flex" : "none";
+  document.getElementById("online-friend-box").style.display = (mode === "friend_online") ? "flex" : "none";
+  const startBtn = document.getElementById("btn-start-battle");
+  startBtn.style.background = "#eab308";
+  startBtn.style.color = "#111";
+
+  if (mode === "friend_online") {
+    startBtn.textContent = "⏳ 相手と接続するとこのボタンが緑色に変わり押せるようになります";
+    startBtn.disabled = true;
+    startBtn.style.opacity = "0.55";
+    setNetUI("wait", "STEP 1：6桁合言葉 または 直接接続モードで相手と繋いでください",
+      "① 先攻側が「先攻(1P)で待機」を押し、② 後攻側が同じ合言葉で「後攻(2P)で参加」を押すと下の開始ボタンが有効になります。");
+  } else {
+    startBtn.textContent = mode === "friend_local"
+      ? "同じPCでフレンド対戦を開始する（P1先攻 / P2後攻）"
+      : "合戦を開始する（初期手札5枚・シールド5枚）";
+    startBtn.disabled = false;
+    startBtn.style.opacity = "1";
+  }
+}
+
+function getSelectedDeckIds(selId) {
+  const key = document.getElementById(selId).value;
+  if (key.startsWith("custom_")) {
+    const idx = parseInt(key.split("_")[1], 10) || 0;
+    if (save.decks[idx].cards.length !== 40) {
+      alert(`選択中の「${save.decks[idx].name}」が40枚ではありません（現在${save.decks[idx].cards.length}枚）。`);
+      return null;
+    }
+    return [...save.decks[idx].cards];
+  }
+  return [...RECIPES[key]];
+}
+
+function copyPeerId() {
+  const txt = document.getElementById("my-peer-id").textContent;
+  if (!txt || txt === "未発行" || txt === "発行中...") return;
+  navigator.clipboard?.writeText(txt);
+  alert("招待コードをコピーしました！対戦相手に送ってください：\n" + txt);
+}
+
+const PEER_CONFIG = {
+  host: "0.peerjs.com",
+  port: 443,
+  path: "/",
+  secure: true,
+  debug: 2,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: "stun:stun3.l.google.com:19302" },
+      { urls: "stun:stun4.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "stun:global.stun.twilio.com:3478" }
+    ]
+  }
+};
+let helloTimer = null;
+
+function ensurePeerLoaded(cb) {
+  if (typeof Peer !== "undefined") return cb(true);
+  document.getElementById("net-status").textContent = "状態：通信ライブラリを読み込み中（最大4秒）...";
+  const cdns = [
+    "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
+    "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+  ];
+  cdns.forEach(src => {
+    const s = document.createElement("script");
+    s.src = src;
+    document.head.appendChild(s);
+  });
+  let tries = 0;
+  const iv = setInterval(() => {
+    tries++;
+    if (typeof Peer !== "undefined") {
+      clearInterval(iv);
+      cb(true);
+    } else if (tries >= 16) {
+      clearInterval(iv);
+      cb(false);
+    }
+  }, 250);
+}
+
+function hostOnlineRoom() {
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  ensurePeerLoaded(ok => {
+    if (!ok) {
+      document.getElementById("direct-rtc-box").open = true;
+      document.getElementById("net-status").textContent = "⚠️ 外部通信サーバーが遮断されています。下の「直接接続モード（招待パス交換）」をご利用ください！";
+      return;
+    }
+    _startHostPeer(deckIds);
+  });
+}
+
+function _startHostPeer(deckIds) {
+  if (peer) { try { peer.destroy(); } catch(e) {} }
+  const code = "ND-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+  document.getElementById("my-peer-id").textContent = "発行中...";
+  document.getElementById("net-status").textContent = "状態：シグナリングサーバーに接続して招待コードを発行中...";
+
+  peer = new Peer(code, PEER_CONFIG);
+  peer.on("open", id => {
+    document.getElementById("my-peer-id").textContent = id;
+    document.getElementById("net-status").textContent = `状態：招待コード【${id}】で待機中！友達にこのコードを伝えてください。`;
+  });
+  peer.on("connection", c => {
+    conn = c;
+    mySeat = 0;
+    document.getElementById("net-status").textContent = "状態：友達からの接続を受信中...";
+    setupConnHandlers(true, deckIds);
+  });
+  peer.on("error", err => {
+    document.getElementById("my-peer-id").textContent = "エラー";
+    document.getElementById("direct-rtc-box").open = true;
+    document.getElementById("net-status").textContent = `通信エラー (${err.type})：下の「直接接続モード（招待パス交換）」をご利用ください。`;
+  });
+}
+
+function joinOnlineRoom() {
+  const hostId = document.getElementById("join-peer-id").value.trim().toUpperCase();
+  if (!hostId) return alert("友達から受け取った招待コードを入力してください。");
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  ensurePeerLoaded(ok => {
+    if (!ok) {
+      document.getElementById("direct-rtc-box").open = true;
+      document.getElementById("net-status").textContent = "⚠️ 外部通信サーバーが遮断されています。下の「直接接続モード（招待パス交換）」をご利用ください！";
+      return;
+    }
+    _startJoinPeer(hostId, deckIds);
+  });
+}
+
+function _startJoinPeer(hostId, deckIds) {
+  if (peer) { try { peer.destroy(); } catch(e) {} }
+  document.getElementById("net-status").textContent = `状態：【${hostId}】へ接続中...`;
+
+  peer = new Peer(PEER_CONFIG);
+  peer.on("open", () => {
+    conn = peer.connect(hostId, { reliable: true, serialization: "json" });
+    mySeat = 1;
+    setupConnHandlers(false, deckIds);
+  });
+  peer.on("error", err => {
+    document.getElementById("direct-rtc-box").open = true;
+    document.getElementById("net-status").textContent = `接続失敗 (${err.type})：コードを確認するか、下の「直接接続モード」をお試しください。`;
+  });
+}
+
+// ==========================================
+// 外部CDN不要・ブラウザ標準WebRTC直結モード（招待パス/応答パス方式・完全安定版）
+// ==========================================
+let rawPc = null;
+let rawDc = null;
+let rtcHandshaked = false;
+
+const RTC_ICE_CFG = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ]
+};
+
+function copyInputVal(id) {
+  const el = document.getElementById(id);
+  if (!el || !el.value) return;
+  el.select();
+  navigator.clipboard?.writeText(el.value);
+  alert("コピーしました！対戦相手に送ってください。");
+}
+
+function attachPcMonitor(pc, isHost) {
+  pc.oniceconnectionstatechange = () => {
+    const st = pc.iceConnectionState;
+    if (st === "checking") {
+      setNetUI("busy", "🔄 P2P経路を探索中 (checking)...", "お互いのPC間の通信経路を自動検出しています。数秒お待ちください...");
+    } else if (st === "connected" || st === "completed") {
+      setNetUI("busy", "⚡ P2P経路開通！データチャンネル同期中...", "経路が繋がりました！対戦データを交換しています...");
+    } else if (st === "failed" || st === "disconnected") {
+      setNetUI("err", "❌ P2P直接接続がルーター/ファイアウォールに遮断されました",
+        "同じWi-Fi内か、スマホテザリング経由でお試しいただくか、上の「📡 6桁合言葉リレー対戦」をご使用ください。");
+    }
+  };
+}
+
+function wrapRawChannel(dc, isHost, myDeckIds) {
+  const listeners = { open: [], data: [], close: [], error: [] };
+  const wrapper = {
+    get open() { return dc && dc.readyState === "open"; },
+    send(obj) {
+      if (dc && dc.readyState === "open") {
+        dc.send(JSON.stringify(obj));
+      }
+    },
+    on(ev, fn) { if (listeners[ev]) listeners[ev].push(fn); }
+  };
+
+  const fireOpen = () => {
+    if (dc._firedOpen) return;
+    dc._firedOpen = true;
+    listeners.open.forEach(fn => fn());
+    // 開通した瞬間に双方から挨拶を送り合う（片側取りこぼし防止）
+    if (!isHost) {
+      wrapper.send({ type: "JOIN_REQ", sid: MY_PEER_SESSION, deckIds: myDeckIds });
+    } else {
+      wrapper.send({ type: "HOST_READY_PING" });
+    }
+  };
+
+  dc.onopen = fireOpen;
+  dc.onmessage = e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.type === "HOST_READY_PING" && !isHost) {
+        wrapper.send({ type: "JOIN_REQ", sid: MY_PEER_SESSION, deckIds: myDeckIds });
+      }
+      listeners.data.forEach(fn => fn(d));
+    } catch(err) {}
+  };
+  dc.onclose = () => listeners.close.forEach(fn => fn());
+  dc.onerror = err => listeners.error.forEach(fn => fn(err));
+
+  conn = wrapper;
+  mySeat = isHost ? 0 : 1;
+  setupConnHandlers(isHost, myDeckIds);
+  if (dc.readyState === "open") fireOpen();
+}
+
+function waitIceComplete(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === "complete") return resolve();
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    const timer = setTimeout(finish, 4000);
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState === "complete") {
+        clearTimeout(timer);
+        finish();
+      }
+    };
+  });
+}
+
+async function rtcCreateOffer() {
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  try {
+    if (rawPc) rawPc.close();
+    rawPc = new RTCPeerConnection(RTC_ICE_CFG);
+    attachPcMonitor(rawPc, true);
+    rawDc = rawPc.createDataChannel("nd-game", { ordered: true });
+    wrapRawChannel(rawDc, true, deckIds);
+    setNetUI("busy", "⏳ 招待パスを生成中（最大4秒）...", "通信経路候補を収集しています。そのままお待ちください...");
+    const offer = await rawPc.createOffer();
+    await rawPc.setLocalDescription(offer);
+    await waitIceComplete(rawPc);
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(rawPc.localDescription))));
+    document.getElementById("rtc-offer-out").value = code;
+    setNetUI("busy", "📋 STEP 2：招待パスをコピーしてゲスト（後攻）に送ってください",
+      "ゲストから「応答パス」が返ってきたら、右下の「3. ゲストの応答パスを貼付」に入れて「3. 接続確定して開始」を押してください。");
+  } catch (e) {
+    setNetUI("err", "WebRTC初期化エラー", e.message);
+  }
+}
+
+async function rtcCreateAnswer() {
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  const offerStr = document.getElementById("rtc-offer-in").value.trim().replace(/\s+/g, "");
+  if (!offerStr) return alert("ホストから受け取った「招待パス」を貼り付けてください。");
+  try {
+    if (rawPc) rawPc.close();
+    rawPc = new RTCPeerConnection(RTC_ICE_CFG);
+    attachPcMonitor(rawPc, false);
+    rawPc.ondatachannel = ev => {
+      rawDc = ev.channel;
+      wrapRawChannel(rawDc, false, deckIds);
+    };
+    const offerDesc = JSON.parse(decodeURIComponent(escape(atob(offerStr))));
+    await rawPc.setRemoteDescription(offerDesc);
+    setNetUI("busy", "⏳ 応答パスを生成中（最大4秒）...", "通信経路候補を収集しています...");
+    const ans = await rawPc.createAnswer();
+    await rawPc.setLocalDescription(ans);
+    await waitIceComplete(rawPc);
+    const ansCode = btoa(unescape(encodeURIComponent(JSON.stringify(rawPc.localDescription))));
+    document.getElementById("rtc-answer-out").value = ansCode;
+    setNetUI("busy", "📋 STEP 3：応答パスをコピーしてホスト（先攻）に送ってください",
+      "ホストがあなたの応答パスを貼り付けて確定すると、双方の画面が自動で戦場へ切り替わります！");
+  } catch (e) {
+    alert("招待パスの形式が正しくありません。前後に余計な文字が入っていないか確認してください。");
+  }
+}
+
+async function rtcAcceptAnswer() {
+  const ansStr = document.getElementById("rtc-answer-in").value.trim().replace(/\s+/g, "");
+  if (!ansStr) return alert("ゲストから受け取った「応答パス」を貼り付けてください。");
+  if (!rawPc) return alert("先に「1. 招待パスを作成」を押してください。");
+  try {
+    const ansDesc = JSON.parse(decodeURIComponent(escape(atob(ansStr))));
+    await rawPc.setRemoteDescription(ansDesc);
+    setNetUI("busy", "🔄 応答パス適用完了！相手PCと直結しています...",
+      "数秒で緑ランプに変わり対戦が始まります（10秒経っても変わらない場合はファイアウォール制限の可能性があります）。");
+    // 念のためチャンネルが既にopenなら即PING
+    if (rawDc && rawDc.readyState === "open") {
+      rawDc.send(JSON.stringify({ type: "HOST_READY_PING" }));
+    }
+  } catch (e) {
+    alert("応答パスの形式が正しくありません。前後に余計な文字が入っていないか確認してください。");
+  }
+}
+
+// ==========================================
+// PC・スマホ両対応：HTTPS合言葉リレー通信＋同一PC別タブ即同期(BroadcastChannel)
+// ==========================================
+let relayPollTimer = null;
+let relayBc = null;
+
+function makeRelayWrapper(roomId, isHost, myDeckIds) {
+  const listeners = { open: [], data: [], close: [], error: [] };
+  // 英数字ハッシュ化してURL安全かつ衝突しにくいトピック名を生成
+  const safeRoom = encodeURIComponent(roomId.replace(/\s+/g, "")).replace(/%/g, "_");
+  const topic = "nd_tcg_v19_" + safeRoom;
+  const baseUrl = "https://ntfy.sh/" + topic;
+  let closed = false;
+  let seq = 0;
+  let netErrCount = 0;
+  const seenIds = new Set();
+
+  // 同一端末内の別タブ同士も即同期
+  try {
+    if (relayBc) relayBc.close();
+    relayBc = new BroadcastChannel(topic);
+    relayBc.onmessage = (ev) => {
+      if (closed || !ev.data || ev.data.fromHost === isHost) return;
+      const uid = "bc_" + ev.data.seq;
+      if (seenIds.has(uid)) return;
+      seenIds.add(uid);
+      listeners.data.forEach(fn => fn(ev.data.body));
+    };
+  } catch (e) {}
+
+  // 送信キュー（通信順序を保証し、スマホ回線でのパケット順序逆転を防止）
+  let sendChain = Promise.resolve();
+  const wrapper = {
+    open: true,
+    send(obj) {
+      if (closed) return;
+      seq++;
+      const curSeq = seq;
+      const envelope = { fromHost: isHost, seq: curSeq, body: obj };
+      try { if (relayBc) relayBc.postMessage(envelope); } catch (e) {}
+
+      sendChain = sendChain.then(async () => {
+        if (closed) return;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(baseUrl, {
+              method: "POST",
+              mode: "cors",
+              cache: "no-store",
+              body: JSON.stringify(envelope)
+            });
+            if (res.ok) {
+              netErrCount = 0;
+              return;
+            }
+          } catch (e) {
+            await new Promise(r => setTimeout(r, 350));
+          }
+        }
+        netErrCount++;
+        if (netErrCount >= 2) {
+          setNetUI("err", "⚠️ 外部通信がブロックされています",
+            "LINE/アプリ内ブラウザやファイル直接開き(file://)では外部通信が遮断されます。Safari/Chromeで開くか、下の「直接接続モード」をお試しください。");
+        }
+      });
+    },
+    on(ev, fn) { if (listeners[ev]) listeners[ev].push(fn); },
+    close() {
+      closed = true;
+      if (relayPollTimer) clearInterval(relayPollTimer);
+      if (relayBc) relayBc.close();
+    }
+  };
+
+  if (relayPollTimer) clearInterval(relayPollTimer);
+  let lastSince = "30s";
+  let isPolling = false;
+
+  const pollOnce = async () => {
+    if (closed || isPolling) return;
+    isPolling = true;
+    try {
+      const res = await fetch(`${baseUrl}/json?poll=1&since=${lastSince}&_t=${Date.now()}`, {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store"
+      });
+      if (res.ok) {
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(Boolean);
+        for (const line of lines) {
+          let evt;
+          try { evt = JSON.parse(line); } catch (e) { continue; }
+          if (!evt.id || seenIds.has(evt.id) || evt.event !== "message") continue;
+          seenIds.add(evt.id);
+          if (evt.time) lastSince = String(evt.time);
+          let msg;
+          try { msg = JSON.parse(evt.message); } catch (e) { continue; }
+          if (msg.fromHost === isHost) continue;
+          listeners.data.forEach(fn => fn(msg.body));
+        }
+      }
+    } catch (e) {
+    } finally {
+      isPolling = false;
+    }
+  };
+
+  relayPollTimer = setInterval(pollOnce, 850);
+  pollOnce();
+
+  conn = wrapper;
+  mySeat = isHost ? 0 : 1;
+  setupConnHandlers(isHost, myDeckIds);
+  setTimeout(() => listeners.open.forEach(fn => fn()), 120);
+}
+
+function startRelayHost() {
+  const rawCode = document.getElementById("relay-room-code").value.trim().toUpperCase();
+  if (!rawCode) return alert("2人で決めた合言葉（例：778899）を入力してください。");
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  setNetUI("busy", `📡 合言葉【${rawCode}】で待機中（先攻1P）`, "相手のPCで同じ合言葉【" + rawCode + "】を入れて「後攻(2P)で参加」を押してもらってください。");
+  makeRelayWrapper(rawCode, true, deckIds);
+}
+
+function startRelayGuest() {
+  const rawCode = document.getElementById("relay-room-code").value.trim().toUpperCase();
+  if (!rawCode) return alert("ホストと同じ合言葉（例：778899）を入力してください。");
+  const deckIds = getSelectedDeckIds("sel-p1-deck");
+  if (!deckIds) return;
+  setNetUI("busy", `🔄 合言葉【${rawCode}】へ接続中（後攻2P）`, "先攻(1P)の待機部屋を探しています。繋がると自動で対戦が始まります！");
+  makeRelayWrapper(rawCode, false, deckIds);
+}
+
+const MY_PEER_SESSION = "SESS_" + Math.random().toString(36).substring(2, 10);
+
+function setupConnHandlers(isHost, myDeckIds) {
+  let matchStarted = false;
+  if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+  onlineReadyData = { isHost, myDeckIds, oppDeckIds: null, connected: false };
+
+  const startBtn = document.getElementById("btn-start-battle");
+  startBtn.disabled = true;
+  startBtn.style.opacity = "0.55";
+  startBtn.style.background = "#eab308";
+  startBtn.textContent = "⏳ 相手の入室確認待ち（両者が揃うまで開始しません）";
+
+  const sendGuestJoin = () => {
+    if (conn && conn.open && !matchStarted && !isHost) {
+      conn.send({ type: "JOIN_REQ", sid: MY_PEER_SESSION, deckIds: myDeckIds });
+    }
+  };
+
+  conn.on("open", () => {
+    if (isHost) {
+      setNetUI("busy", "📡 入室待機中：後攻(2P)の入室を待っています...",
+        "まだ相手は入室していません。相手が参加ボタンを押すまで待機画面のままになります。");
+      conn.send({ type: "HOST_READY_PING", sid: MY_PEER_SESSION });
+    } else {
+      setNetUI("busy", "🔄 入室リクエスト送信中... 先攻(1P)の部屋を探しています",
+        "先攻(1P)が待機中の場合のみ入室完了します。");
+      sendGuestJoin();
+      helloTimer = setInterval(sendGuestJoin, 1000);
+    }
+  });
+
+  if (conn.open && !isHost) {
+    sendGuestJoin();
+    helloTimer = setInterval(sendGuestJoin, 1200);
+  }
+
+  conn.on("data", data => {
+    if (!data || data.sid === MY_PEER_SESSION) return; // 自分自身の信号は無視
+
+    if (data.type === "HOST_READY_PING" && !isHost && !matchStarted) {
+      sendGuestJoin();
+      return;
+    }
+
+    if (data.type === "JOIN_REQ" && isHost && !matchStarted) {
+      if (!Array.isArray(data.deckIds) || data.deckIds.length !== 40) return;
+      matchStarted = true;
+      onlineReadyData.oppDeckIds = data.deckIds;
+      onlineReadyData.connected = true;
+      conn.send({ type: "HOST_ACCEPT", sid: MY_PEER_SESSION, guestSid: data.sid });
+      setNetUI("ok", "🟢 後攻(2P)が入室しました！対戦を開始します！",
+        "両プレイヤーの接続を確認しました。戦場へ移動します...");
+      setTimeout(() => initOnlineMatch(myDeckIds, data.deckIds), 500);
+    } else if (data.type === "REQ_RESYNC" && isHost && G && G.mode === "online") {
+      syncOnline();
+    } else if (data.type === "HOST_ACCEPT" && !isHost && !matchStarted) {
+      if (data.guestSid && data.guestSid !== MY_PEER_SESSION) return;
+      matchStarted = true;
+      onlineReadyData.connected = true;
+      if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+      setNetUI("ok", "🟢 先攻(1P)の部屋に入室完了！戦場データを読み込み中...",
+        "まもなく対戦画面に切り替わります...");
+      // 万一初回のSYNC_STATEを取りこぼしていた場合に備え1.2秒後に再同期を要求
+      setTimeout(() => {
+        if (!G && conn && conn.open) {
+          conn.send({ type: "REQ_RESYNC", sid: MY_PEER_SESSION });
+        }
+      }, 1200);
+    } else if (data.type === "SYNC_STATE") {
+      if (!onlineReadyData.connected && !isHost) {
+        onlineReadyData.connected = true;
+      }
+      if (!onlineReadyData.connected) return;
+      matchStarted = true;
+      if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+      G = unpackGameState(data.state);
+      G.sel = null;
+      document.getElementById("result-modal").style.display = "none";
+      document.getElementById("home-screen").style.display = "none";
+      document.getElementById("game-screen").style.display = "flex";
+      if (Array.isArray(data.logLines)) {
+        const b = document.getElementById("log-box");
+        b.innerHTML = data.logLines.map(l => `<div class="log-line">${l}</div>`).join("");
+        b.scrollTop = b.scrollHeight;
+      }
+      if (data.cutin) showCutin(data.cutin.t, data.cutin.s);
+      renderGame();
+      if (G.over && data.winReason) {
+        showResultModal(G.winnerIdx, data.winReason);
+      }
+    }
+  });
+
+  conn.on("error", err => {
+    document.getElementById("net-status").textContent = "データ通信エラー: " + err;
+  });
+
+  conn.on("close", () => {
+    if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+    if (G && !G.over) {
+      alert("対戦相手との通信が切断されました。");
+      document.getElementById("game-screen").style.display = "none";
+      document.getElementById("home-screen").style.display = "flex";
+    }
+  });
+}
+
+function initOnlineMatch(hostDeckIds, guestDeckIds) {
+  G = {
+    mode: "online", turn: 1, active: 0, charged: false, field: null, sel: null, over: false,
+    p: [
+      { name: "プレイヤー1（ホスト）", deck: makeDeckFromIds(hostDeckIds), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 },
+      { name: "プレイヤー2（ゲスト）", deck: makeDeckFromIds(guestDeckIds), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 }
+    ]
+  };
+  for (let i = 0; i < 2; i++) {
+    for (let s = 0; s < 5; s++) G.p[i].sh.push(G.p[i].deck.pop());
+    for (let h = 0; h < 5; h++) G.p[i].hand.push(G.p[i].deck.pop());
+  }
+  document.getElementById("home-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "flex";
+  document.getElementById("log-box").innerHTML = "";
+  addLog("🌐 オンラインフレンド対戦開始！先攻はプレイヤー1です！");
+  draw(0, 1);
+  renderGame();
+  syncOnline();
+}
+
+function packCardMin(c) {
+  if (!c) return null;
+  const o = { i: c.id };
+  if (c.tapped) o.t = 1;
+  if (c.sick) o.s = 1;
+  if (c.bonus) o.b = c.bonus;
+  if (c.extraBreak) o.e = 1;
+  if (c.frozen) o.f = 1;
+  if (c.canShugoAtk) o.g = 1;
+  return o;
+}
+
+function unpackCardMin(o) {
+  if (!o) return null;
+  const base = DB[o.i] || Object.values(DB)[0];
+  return {
+    ...base,
+    tapped: !!o.t,
+    sick: !!o.s,
+    bonus: o.b || 0,
+    extraBreak: !!o.e,
+    frozen: !!o.f,
+    canShugoAtk: !!o.g
+  };
+}
+
+function packGameState(g) {
+  return {
+    mode: g.mode,
+    turn: g.turn,
+    active: g.active,
+    charged: g.charged,
+    field: g.field ? g.field.id : null,
+    over: g.over,
+    winnerIdx: g.winnerIdx,
+    p: g.p.map(pl => ({
+      name: pl.name,
+      tax: pl.tax || 0,
+      deck: pl.deck.map(c => c.id),
+      hand: pl.hand.map(packCardMin),
+      sh: pl.sh.map(packCardMin),
+      mana: pl.mana.map(m => ({ c: m.c.id, t: m.tapped ? 1 : 0 })),
+      btl: pl.btl.map(packCardMin),
+      grave: pl.grave.map(c => c.id)
+    }))
+  };
+}
+
+function unpackGameState(pg) {
+  return {
+    mode: pg.mode,
+    turn: pg.turn,
+    active: pg.active,
+    charged: pg.charged,
+    field: pg.field ? { ...DB[pg.field] } : null,
+    sel: null,
+    over: pg.over,
+    winnerIdx: pg.winnerIdx,
+    p: pg.p.map(pl => ({
+      name: pl.name,
+      tax: pl.tax || 0,
+      deck: pl.deck.map(id => unpackCardMin({ i: id })),
+      hand: pl.hand.map(unpackCardMin),
+      sh: pl.sh.map(unpackCardMin),
+      mana: pl.mana.map(m => ({ c: unpackCardMin({ i: m.c }), tapped: !!m.t })),
+      btl: pl.btl.map(unpackCardMin),
+      grave: pl.grave.map(id => unpackCardMin({ i: id }))
+    }))
+  };
+}
+
+function syncOnline(cutinObj = null, winReason = null) {
+  if (G && G.mode === "online" && conn && conn.open) {
+    const logNodes = Array.from(document.querySelectorAll("#log-box .log-line")).slice(-12);
+    const logLines = logNodes.map(n => n.innerHTML);
+    conn.send({
+      type: "SYNC_STATE",
+      sid: MY_PEER_SESSION,
+      state: packGameState(G),
+      logLines: logLines,
+      cutin: cutinObj,
+      winReason: winReason
+    });
+  }
+}
+
+function makeDeckFromIds(ids) {
+  const arr = ids.map(id => ({ ...DB[id], tapped: false, sick: false, bonus: 0, extraBreak: false }));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function makeDeck(key) {
+  let ids = [];
+  if (key.startsWith("custom_")) {
+    const idx = parseInt(key.split("_")[1], 10) || 0;
+    const savedCards = save.decks[idx] ? save.decks[idx].cards : [];
+    ids = savedCards.length === 40 ? [...savedCards] : [...RECIPES.sengoku];
+  } else if (RECIPES[key]) {
+    ids = [...RECIPES[key]];
+  } else {
+    const pool = key === "all" ? Object.values(DB) : Object.values(DB).filter(c => c.era === key);
+    for (let i = 0; i < 40; i++) ids.push(pool[Math.floor(Math.random() * pool.length)].id);
+  }
+  const arr = ids.map(id => ({ ...DB[id], tapped: false, sick: false, bonus: 0, extraBreak: false }));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showCutin(t, s) {
+  const el = document.getElementById("cutin");
+  document.getElementById("cutin-title").textContent = t;
+  document.getElementById("cutin-sub").textContent = s;
+  el.style.display = "flex";
+  setTimeout(() => el.style.display = "none", 950);
+}
+
+function addLog(msg) {
+  const b = document.getElementById("log-box");
+  const d = document.createElement("div");
+  d.className = "log-line";
+  d.innerHTML = msg;
+  b.appendChild(d);
+  b.scrollTop = b.scrollHeight;
+}
+
+function startBattle() {
+  const p1Key = document.getElementById("sel-p1-deck").value;
+  if (p1Key.startsWith("custom_")) {
+    const idx = parseInt(p1Key.split("_")[1], 10) || 0;
+    if (save.decks[idx].cards.length !== 40) {
+      return alert(`選択中の「${save.decks[idx].name}」が40枚ではありません（現在${save.decks[idx].cards.length}枚）。`);
+    }
+  }
+  const oppMode = document.getElementById("sel-cpu-deck").value;
+  if (oppMode === "friend_online") {
+    if (onlineReadyData && onlineReadyData.isHost && onlineReadyData.oppDeckIds) {
+      initOnlineMatch(onlineReadyData.myDeckIds, onlineReadyData.oppDeckIds);
+    } else if (onlineReadyData && !onlineReadyData.isHost) {
+      if (conn && conn.open) conn.send({ type: "HELLO_GUEST", deckIds: onlineReadyData.myDeckIds });
+      setNetUI("ok", "✅ 接続済み！ホストが合戦を開始するのを待っています", "相手画面の「合戦を開始する」が押されると自動で戦場へ移動します。");
+    } else {
+      alert("まだ相手と接続できていません。上の「6桁合言葉リレー」または「直接接続モード」で接続してください。");
+    }
+    return;
+  }
+
+  if (oppMode === "friend_local") {
+    const p2Key = document.getElementById("sel-p2-deck").value;
+    if (p2Key.startsWith("custom_")) {
+      const idx2 = parseInt(p2Key.split("_")[1], 10) || 0;
+      if (save.decks[idx2].cards.length !== 40) {
+        return alert(`プレイヤー2の「${save.decks[idx2].name}」が40枚ではありません（現在${save.decks[idx2].cards.length}枚）。`);
+      }
+    }
+    mySeat = 0;
+    G = {
+      mode: "local", turn: 1, active: 0, charged: false, field: null, sel: null, over: false,
+      p: [
+        { name: "プレイヤー1", deck: makeDeck(p1Key), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 },
+        { name: "プレイヤー2", deck: makeDeck(p2Key), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 }
+      ]
+    };
+  } else {
+    mySeat = 0;
+    G = {
+      mode: "cpu", turn: 1, active: 0, charged: false, field: null, sel: null, over: false,
+      p: [
+        { name: "あなた", deck: makeDeck(p1Key), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 },
+        { name: "CPU", deck: makeDeck(oppMode), hand: [], sh: [], mana: [], btl: [], grave: [], tax: 0 }
+      ]
+    };
+  }
+
+  for (let i = 0; i < 2; i++) {
+    for (let s = 0; s < 5; s++) G.p[i].sh.push(G.p[i].deck.pop());
+    for (let h = 0; h < 5; h++) G.p[i].hand.push(G.p[i].deck.pop());
+  }
+  document.getElementById("home-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "flex";
+  document.getElementById("log-box").innerHTML = "";
+  addLog(G.mode === "local" ? "🖥️ 同じPCでフレンド対戦開始！まずはプレイヤー1のターン！" : "⚔️ 合戦開始！初期手札5枚・シールド5枚！");
+  draw(0, 1);
+  renderGame();
+}
+
+function getCost(c, pi = null) {
+  let cost = c.cost;
+  if (G.field && G.field.rule === "BUKE_COST" && c.civ === "武家") cost = Math.max(1, cost - 1);
+  const owner = (pi !== null) ? pi : getViewerIdx();
+  if (G && G.p[owner] && G.p[owner].tax > 0) cost += G.p[owner].tax;
+  return cost;
+}
+function getPow(c) {
+  if (c.type !== "武将") return 0;
+  let p = c.pow + (c.bonus || 0);
+  if (G.field) {
+    if (G.field.rule === "KISHU_POW" && c.kw.includes("奇襲")) p += 2000;
+    if (G.field.rule === "SHUGO_POW" && c.kw.includes("守護")) p += 2500;
+    if (G.field.rule === "BAKUFU_POW" && c.civ === "幕府") p += 2000;
+    if (G.field.rule === "BUKE_CHOTEI" && (c.civ === "武家" || c.civ === "朝廷")) p += 1500;
+  }
+  if (c.id === "hijikata" && G.field && G.field.id === "ikedaya") p += 2500;
+  if (c.eff === "GRAVE_BUFF" && G) p += (G.p[0].grave.length + G.p[1].grave.length) * 1000;
+  return p;
+}
+
+function draw(pi, n = 1) {
+  const pl = G.p[pi];
+  for (let i = 0; i < n; i++) {
+    if (pl.deck.length === 0) return finishGame(1 - pi, `${pl.name}の山札が尽きた！`);
+    pl.hand.push(pl.deck.pop());
+  }
+}
+
+
+// 山札の上から1枚を墓地へ送り、墓地誘発効果（millEff）があれば発動する
+function sendDeckTopToGrave(pi) {
+  const pl = G.p[pi];
+  if (!pl || pl.deck.length === 0) return null;
+  const c = pl.deck.pop();
+  pl.grave.push(c);
+  if (c.millEff) {
+    triggerMillEffect(pi, c);
+  }
+  return c;
+}
+
+function triggerMillEffect(pi, c) {
+  const opp = 1 - pi, me = G.p[pi], en = G.p[opp];
+  addLog(`墓地誘発！${me.name}の《${c.name}》が山札から墓地へ送られ効果発動！`);
+  if (c.millEff === "MILL_SUMMON_SELF") {
+    const idx = me.grave.lastIndexOf(c);
+    if (idx !== -1) me.grave.splice(idx, 1);
+    c.tapped = false; c.sick = !c.kw.includes("奇襲"); c.bonus = 0; c.extraBreak = false; c.canShugoAtk = false;
+    me.btl.push(c);
+    addLog(`👻 《${c.name}》が墓地から直接バトルゾーンに蘇った！`);
+    if (en.btl.length) {
+      const t = en.btl.find(u => !u.tapped) || en.btl[0];
+      t.tapped = true;
+      addLog(`⛓️ 相手《${t.name}》をタップ！`);
+    }
+  } else if (c.millEff === "MILL_DRAW_2") {
+    draw(pi, 2);
+    addLog(`📖 密教の智慧！山札から2枚ドロー！`);
+  } else if (c.millEff === "MILL_MANA_SHIELD") {
+    if (me.deck.length) me.mana.push({ c: me.deck.pop(), tapped: false });
+    if (me.sh.length < 5 && me.deck.length) me.sh.push(me.deck.pop());
+    addLog(`✨ 神代の加護！石高＋1＆城壁を1枚追加！`);
+  } else if (c.millEff === "MILL_DESTROY_4000") {
+    const idx = en.btl.findIndex(u => getPow(u) <= 4000);
+    if (idx !== -1) {
+      const d = en.btl.splice(idx, 1)[0];
+      en.grave.push(d);
+      addLog(`🔥 伏兵奇襲！パワー4000以下の相手《${d.name}》を破壊！`);
+    }
+  } else if (c.millEff === "MILL_RECOVER_SELF") {
+    const idx = me.grave.lastIndexOf(c);
+    if (idx !== -1) me.grave.splice(idx, 1);
+    me.hand.push(c);
+    addLog(`🗺️ 測量記録回収！《${c.name}》が手札に加わった！`);
+  }
+}
+
+
+function canUnitAttack(u) {
+  if (!u || u.tapped || u.sick) return false;
+  if (u.kw.includes("守護") && !u.canShugoAtk) return false;
+  return true;
+}
+
+function freeMana(pl) { return pl.mana.filter(m => !m.tapped).length; }
+function spendMana(pl, n) {
+  let x = 0;
+  for (let m of pl.mana) if (!m.tapped && x < n) { m.tapped = true; x++; }
+}
+
+function runEffect(pi, eff) {
+  const opp = 1 - pi, me = G.p[pi], en = G.p[opp];
+  if (eff === "DRAW_1") { draw(pi, 1); addLog("📖 1枚ドロー！"); }
+  else if (eff === "DRAW_2") { draw(pi, 2); addLog("📖 2枚ドロー！"); }
+  else if (eff === "BOTH_DRAW") { draw(0, 1); draw(1, 1); addLog("🧂 双方1枚ドロー！"); }
+  else if (eff === "MANA_1" && me.deck.length) { me.mana.push({ c: me.deck.pop(), tapped: false }); addLog("🌾 石高＋1！"); }
+  else if (eff === "MANA_2") { for(let i=0;i<2;i++) if(me.deck.length) me.mana.push({ c: me.deck.pop(), tapped: false }); addLog("🌾 石高＋2！"); }
+  else if (eff === "DRAW_MANA") { draw(pi, 1); if(me.deck.length) me.mana.push({ c: me.deck.pop(), tapped: false }); addLog("✨ 1枚ドロー＆石高＋1！"); }
+  else if (eff === "DESTROY_4000" || eff === "DESTROY_4500") {
+    const lim = eff === "DESTROY_4500" ? 4500 : 4000;
+    const idx = en.btl.findIndex(c => getPow(c) <= lim);
+    if (idx !== -1) { const d = en.btl.splice(idx, 1)[0]; en.grave.push(d); addLog(`🔥 相手《${d.name}》を破壊！`); }
+  }
+  else if (eff === "BOUNCE" && en.btl.length) { const b = en.btl.shift(); en.hand.push(b); addLog(`🌪️ 相手《${b.name}》を手札へ戻した！`); }
+  else if (eff === "BOUNCE_DRAW") {
+    if (en.btl.length) { const b = en.btl.shift(); en.hand.push(b); addLog(`🌪️ 相手《${b.name}》を手札へ戻した！`); }
+    draw(pi, 1); addLog("📖 1枚ドロー！");
+  }
+  else if (eff === "TAP_1") { const t = en.btl.find(c => !c.tapped); if(t){ t.tapped = true; addLog(`⛓️ 《${t.name}》をタップ！`); } }
+  else if (eff === "TAP_2") { let k=0; en.btl.forEach(c => { if(!c.tapped && k<2){ c.tapped=true; k++; } }); addLog(`⛓️ 相手${k}体をタップ！`); }
+  else if (eff === "TAP_MANA") { let k=0; en.mana.forEach(m => { if(!m.tapped && k<2){ m.tapped=true; k++; } }); addLog(`🚢 相手石高を${k}枚タップ！`); }
+  else if (eff === "BUFF_1500") { me.btl.forEach(c => c.bonus = (c.bonus || 0) + 1500); addLog("📯 味方全体パワー＋1500！"); }
+  else if (eff === "REVIVE") { const gi = me.grave.findIndex(c => c.type === "武将"); if(gi!==-1){ const r = me.grave.splice(gi,1)[0]; me.hand.push(r); addLog(`✝️ 墓地から《${r.name}》を回収！`); } }
+  else if (eff === "SHIELD_1" && me.sh.length < 5 && me.deck.length) { me.sh.push(me.deck.pop()); addLog("🏯 城壁を1枚追加！"); }
+  else if (eff === "HAND_DISCARD") {
+    if (en.hand.length > 0) {
+      const rIdx = Math.floor(Math.random() * en.hand.length);
+      const disc = en.hand.splice(rIdx, 1)[0];
+      en.grave.push(disc);
+      addLog(`🕵️ 情報封鎖！相手の手札から《${disc.name}》を捨てさせた！`);
+    } else {
+      addLog("🕵️ 相手の手札が0枚だったため不発。");
+    }
+  }
+  else if (eff === "SHIELD_BURN") {
+    if (en.sh.length >= 4) {
+      const burned = en.sh.pop();
+      en.grave.push(burned);
+      addLog(`🔥 城壁焼却！相手の城壁《${burned.name}》を伏兵ごと直接墓地へ送った！`);
+    } else {
+      addLog("🔥 相手の城壁が3枚以下のため焼却不発。");
+    }
+  }
+  else if (eff === "COST_TAX") {
+    en.tax = (en.tax || 0) + 1;
+    addLog(`⚖️ 重税・関所ロック！次の${en.name}のターン中、全カードのコスト＋1！`);
+  }
+  else if (eff === "MILL_3") {
+    let mCnt = 0;
+    [0, 1].forEach(x => {
+      for (let k = 0; k < 3; k++) {
+        if (sendDeckTopToGrave(x)) mCnt++;
+      }
+    });
+    addLog(`📜 史料散逸！お互いの山札から計${mCnt}枚が墓地へ送られた！`);
+  }
+  else if (eff === "MILL_SELF_2") {
+    let mCnt = 0;
+    for (let k = 0; k < 2; k++) {
+      if (sendDeckTopToGrave(pi)) mCnt++;
+    }
+    addLog(`📜 諜報活動！自分の山札から${mCnt}枚を墓地へ送った！`);
+    if (eff === "MILL_SELF_2" && me.btl.length && me.btl[me.btl.length - 1].id === "mill_sanada_ambush") {
+      for (let k = 0; k < 2; k++) sendDeckTopToGrave(opp);
+    }
+  }
+  else if (eff === "MANA_CHECK_DRAW") {
+    if (me.mana.length >= 3) {
+      draw(pi, 1);
+      addLog("🌾 石高3枚以上ボーナス！1枚ドロー！");
+    } else {
+      addLog("🌾 石高が2枚以下のためドロー不発。");
+    }
+  }
+  else if (eff === "SHUGO_CAN_ATTACK") {
+    let cnt = 0;
+    me.btl.forEach(u => {
+      if (u.kw.includes("守護")) {
+        u.canShugoAtk = true;
+        u.bonus = (u.bonus || 0) + 1000;
+        cnt++;
+      }
+    });
+    addLog(`🛡️⚔️ 総攻撃令！味方の【守護】${cnt}体がこのターン攻撃可能＆パワー＋1000！`);
+  }
+  else if (eff === "SHUGO_SELF_STRIKE") {
+    const selfU = me.btl[me.btl.length - 1];
+    if (selfU) {
+      selfU.canShugoAtk = true;
+      addLog(`⚔️ 《${selfU.name}》はこのターン【守護】でも攻撃可能になった！`);
+    }
+  }
+  else if (eff === "SCRY_GRAVE_1") {
+    if (me.deck.length >= 2) {
+      const c1 = me.deck.pop();
+      const c2 = me.deck.pop();
+      // 墓地誘発持ちがあれば優先して墓地へ送り、もう1枚を手札へ
+      if (c1.millEff && !c2.millEff) {
+        me.hand.push(c2);
+        me.grave.push(c1);
+        addLog(`📖 《${c2.name}》を手札に加え、《${c1.name}》を墓地へ送った！`);
+        triggerMillEffect(pi, c1);
+      } else {
+        me.hand.push(c1);
+        me.grave.push(c2);
+        addLog(`📖 《${c1.name}》を手札に加え、《${c2.name}》を墓地へ送った！`);
+        if (c2.millEff) triggerMillEffect(pi, c2);
+      }
+    } else if (me.deck.length === 1) {
+      draw(pi, 1);
+    }
+  }
+  else if (eff === "UNTAP_MANA_1") {
+    const tm = me.mana.find(m => m.tapped);
+    if (tm) {
+      tm.tapped = false;
+      addLog(`🌾 石高《${tm.c.name}》を1枚アンタップ（再使用可能）にした！`);
+    } else {
+      addLog("🌾 アンタップできるタップ済みの石高がなかった。");
+    }
+  }
+  else if (eff === "MANA_CALL_UNIT") {
+    const cands = me.mana.map((m, i) => ({ c: m.c, i })).filter(x => x.c.type === "武将" && x.c.cost <= 4);
+    if (cands.length) {
+      cands.sort((a, b) => b.c.pow - a.c.pow);
+      const picked = me.mana.splice(cands[0].i, 1)[0].c;
+      picked.tapped = false; picked.sick = !picked.kw.includes("奇襲"); picked.bonus = 0; picked.extraBreak = false; picked.canShugoAtk = false;
+      me.btl.push(picked);
+      addLog(`🏯 石高動員！石高から《${picked.name}》をバトルゾーンに繰り出した！`);
+      runEffect(pi, picked.eff);
+    } else {
+      addLog("🏯 石高にコスト4以下の武将がいなかった。");
+    }
+  }
+  else if (eff === "MANA_CALL_ANY") {
+    const cands = me.mana.map((m, i) => ({ c: m.c, i })).filter(x => x.c.type === "武将");
+    if (cands.length) {
+      cands.sort((a, b) => b.c.cost - a.c.cost || b.c.pow - a.c.pow);
+      const picked = me.mana.splice(cands[0].i, 1)[0].c;
+      picked.tapped = false; picked.sick = !picked.kw.includes("奇襲"); picked.bonus = 0; picked.extraBreak = false; picked.canShugoAtk = false;
+      me.btl.push(picked);
+      addLog(`🏯 百万石の威光！石高から《${picked.name}》をバトルゾーンに繰り出した！`);
+      runEffect(pi, picked.eff);
+    } else {
+      addLog("🏯 石高に武将カードがなかった。");
+    }
+  }
+  else if (eff === "MANA_SUMMON_SPELL") {
+    const cands = me.mana.map((m, i) => ({ c: m.c, i })).filter(x => x.c.type === "武将" && x.c.cost <= 5);
+    if (cands.length) {
+      cands.sort((a, b) => b.c.pow - a.c.pow);
+      const picked = me.mana.splice(cands[0].i, 1)[0].c;
+      picked.tapped = false; picked.sick = false; picked.bonus = 0; picked.extraBreak = false; picked.canShugoAtk = false;
+      me.btl.push(picked);
+      addLog(`🏭 殖産興業！石高から《${picked.name}》を奇襲付きで戦場に出した！`);
+      runEffect(pi, picked.eff);
+    } else {
+      addLog("🏭 石高にコスト5以下の武将がいなかった。");
+    }
+  }
+  else if (eff === "MANA_TO_HAND_2") {
+    let cnt = 0;
+    for (let k = 0; k < 2; k++) {
+      if (me.mana.length > 0) {
+        const m = me.mana.pop();
+        me.hand.push(m.c);
+        cnt++;
+      }
+    }
+    draw(pi, 1);
+    addLog(`💰 貿易の利潤！石高から${cnt}枚を手札に回収し、1枚ドロー！`);
+  }
+  else if (eff === "MANA_COUNT_BUFF") {
+    const boost = me.mana.length * 1000;
+    me.btl.forEach(u => u.bonus = (u.bonus || 0) + boost);
+    draw(pi, 1);
+    addLog(`🏯 天下普請！石高${me.mana.length}枚により味方全体パワー＋${boost}＆1枚ドロー！`);
+  }
+  else if (eff === "SWAP_POWER") {
+    if (me.btl.length > 0 && en.btl.length > 0) {
+      let myMin = me.btl[0];
+      me.btl.forEach(u => { if (getPow(u) < getPow(myMin)) myMin = u; });
+      let enMax = en.btl[0];
+      en.btl.forEach(u => { if (getPow(u) > getPow(enMax)) enMax = u; });
+      const pA = getPow(myMin), pB = getPow(enMax);
+      myMin.bonus = (myMin.bonus || 0) + (pB - pA);
+      enMax.bonus = (enMax.bonus || 0) + (pA - pB);
+      addLog(`🎭 下剋上！味方《${myMin.name}》(${pA}→${pB})と相手《${enMax.name}》(${pB}→${pA})のパワーが入れ替わった！`);
+    }
+  }
+  else if (eff === "UNTAP_SELF") {
+    const tappedAlly = me.btl.find(u => u.tapped);
+    if (tappedAlly) {
+      tappedAlly.tapped = false;
+      addLog(`⚡ 二段構え！味方《${tappedAlly.name}》をアンタップして再行動可能にした！`);
+    } else {
+      addLog("⚡ アンタップできる味方がいなかった。");
+    }
+  }
+  else if (eff === "FREEZE_1") {
+    if (en.btl.length > 0) {
+      const target = en.btl.find(u => !u.tapped) || en.btl[0];
+      target.tapped = true;
+      target.frozen = true;
+      addLog(`⛓️ 足止め捕縛！相手《${target.name}》をタップし、次のターン開始時も動けなくした！`);
+    }
+  }
+  else if (eff === "SACRIFICE_NUKE") {
+    if (me.btl.length > 0 && en.btl.length > 0) {
+      let minI = 0;
+      me.btl.forEach((u, i) => { if (getPow(u) < getPow(me.btl[minI])) minI = i; });
+      const sac = me.btl.splice(minI, 1)[0];
+      me.grave.push(sac);
+      let maxI = 0;
+      en.btl.forEach((u, i) => { if (getPow(u) > getPow(en.btl[maxI])) maxI = i; });
+      const nuked = en.btl.splice(maxI, 1)[0];
+      en.grave.push(nuked);
+      addLog(`💀 捨て身の奇策！《${sac.name}》を犠牲にし、相手の最強武将《${nuked.name}》を道連れ破壊！`);
+    }
+  }
+  else if (eff === "DECK_TOP_PLAY") {
+    if (me.deck.length > 0) {
+      const topC = me.deck.pop();
+      if (topC.cost <= 3) {
+        addLog(`📯 援軍到来！山札の上から《${topC.name}》(コスト${topC.cost})をタダで繰り出した！`);
+        playCard(pi, topC, true);
+      } else {
+        me.hand.push(topC);
+        addLog(`📖 山札の上は《${topC.name}》(コスト${topC.cost})だったため手札に加えた。`);
+      }
+    }
+  }
+  else if (eff === "SHIELD_SWAP") {
+    if (me.sh.length > 0 && me.hand.length > 0) {
+      const fromSh = me.sh.pop();
+      me.hand.push(fromSh);
+      // 伏兵カードがあれば優先して仕込む
+      let ambIdx = me.hand.findIndex(c => c.kw.includes("伏兵"));
+      if (ambIdx === -1) ambIdx = 0;
+      const toSh = me.hand.splice(ambIdx, 1)[0];
+      me.sh.push(toSh);
+      addLog(`🏯 城壁入れ替え！城壁から1枚回収し、手札から新たな伏兵を城壁に仕込んだ！`);
+    }
+  }
+  else if (eff === "REANIMATE_ANY") {
+    const cands = me.grave.map((c, i) => ({ c, i })).filter(x => x.c.type === "武将" && x.c.cost <= 5);
+    if (cands.length) {
+      cands.sort((a, b) => b.c.pow - a.c.pow);
+      const u = me.grave.splice(cands[0].i, 1)[0];
+      u.tapped = false; u.sick = !u.kw.includes("奇襲"); u.bonus = 0; u.extraBreak = false;
+      me.btl.push(u);
+      addLog(`🕯️ 墓地から《${u.name}》を直接蘇生させた！`);
+    } else {
+      addLog("🕯️ 墓地に蘇生できるコスト5以下の武将がいなかった。");
+    }
+  }
+  else if (eff === "SALVAGE_2") {
+    let cnt = 0;
+    for (let k = 0; k < 2; k++) {
+      if (me.grave.length) {
+        const r = me.grave.pop();
+        me.hand.push(r);
+        cnt++;
+      }
+    }
+    addLog(`🔮 墓地からカードを${cnt}枚手札に回収した！`);
+  }
+  else if (eff === "RECYCLE_SPELL") {
+    const gi = me.grave.findIndex(c => c.type === "呪文");
+    if (gi !== -1) {
+      const sp = me.grave.splice(gi, 1)[0];
+      me.hand.push(sp);
+      addLog(`📜 墓地から呪文《${sp.name}》を回収した！`);
+    }
+  }
+  else if (eff === "REANIMATE_FREE") {
+    const cands = me.grave.map((c, i) => ({ c, i })).filter(x => x.c.type === "武将");
+    if (cands.length) {
+      cands.sort((a, b) => b.c.pow - a.c.pow);
+      const u = me.grave.splice(cands[0].i, 1)[0];
+      u.tapped = false; u.sick = false; u.bonus = 0; u.extraBreak = false;
+      me.btl.push(u);
+      showCutin("英霊復活！！", `墓地から《${u.name}》が奇襲で蘇った！`);
+      addLog(`🔥 【一発逆転】墓地から《${u.name}》を蘇生し即座に攻撃可能にした！`);
+    }
+  }
+  else if (eff === "STEAL_GRAVE_UNIT") {
+    const cands = en.grave.map((c, i) => ({ c, i })).filter(x => x.c.type === "武将");
+    if (cands.length) {
+      cands.sort((a, b) => b.c.pow - a.c.pow);
+      const u = en.grave.splice(cands[0].i, 1)[0];
+      u.tapped = false; u.sick = !u.kw.includes("奇襲"); u.bonus = 0; u.extraBreak = false;
+      me.btl.push(u);
+      addLog(`👻 相手の墓地から《${u.name}》を自陣に蘇生させた！`);
+    }
+  }
+  // --- 一発逆転エフェクト群 ---
+  else if (eff === "WRATH_ALL") {
+    showCutin("本能寺の業火！！", "戦場の武将すべてが炎に包まれる！");
+    [0, 1].forEach(x => { while (G.p[x].btl.length) G.p[x].grave.push(G.p[x].btl.pop()); });
+    addLog("🔥 【一発逆転】場の武将をすべて破壊した！");
+  }
+  else if (eff === "BOUNCE_ALL") {
+    showCutin("神風の暴風雨！！", "相手の軍勢がすべて吹き飛ばされた！");
+    while (en.btl.length) en.hand.push(en.btl.pop());
+    addLog("🌪️ 【一発逆転】相手の武将をすべて手札に戻した！");
+  }
+  else if (eff === "TENKA_BUFF") {
+    showCutin("天下布武！！", "全軍にWブレイカー＆パワー＋4000！");
+    me.btl.forEach(c => { c.bonus = (c.bonus || 0) + 4000; c.extraBreak = true; });
+    addLog("⚡ 【一発逆転】味方全体にパワー＋4000＆Wブレイカー付与！");
+  }
+  else if (eff === "GYAKUTEN_DRAW") {
+    showCutin("王政復古の大号令！", "時代の歯車が大きく回り始めた！");
+    if (en.btl.length) {
+      let maxI = 0;
+      en.btl.forEach((c, i) => { if (getPow(c) > getPow(en.btl[maxI])) maxI = i; });
+      const d = en.btl.splice(maxI, 1)[0]; en.grave.push(d);
+      addLog(`💥 相手の主力《${d.name}》を破壊！`);
+    }
+    if (me.sh.length <= 2) {
+      draw(pi, 3);
+      for (let i = 0; i < 2; i++) if (me.deck.length) me.mana.push({ c: me.deck.pop(), tapped: false });
+      addLog("🌟 劣勢ボーナス発動！3枚ドロー＆石高＋2！");
+    } else {
+      draw(pi, 1);
+    }
+  }
+  else if (eff === "STEAL_ACE") {
+    if (en.btl.length) {
+      let maxI = 0;
+      en.btl.forEach((c, i) => { if (getPow(c) > getPow(en.btl[maxI])) maxI = i; });
+      const stolen = en.btl.splice(maxI, 1)[0];
+      stolen.tapped = false; stolen.sick = false;
+      me.btl.push(stolen);
+      showCutin("関ヶ原の寝返り！！", `《${stolen.name}》が味方に寝返った！`);
+      addLog(`🔄 【一発逆転】相手の《${stolen.name}》を奪い即座に攻撃可能にした！`);
+    }
+  }
+  else if (eff === "SHIELD_2_DRAW") {
+    showCutin("大仏開眼の奇跡！", "城壁修復＆大量ドロー！");
+    for (let i = 0; i < 2; i++) if (me.sh.length < 5 && me.deck.length) me.sh.push(me.deck.pop());
+    draw(pi, 2);
+    addLog("🏯 【一発逆転】城壁を最大2枚追加し、2枚ドロー！");
+  }
+  else if (eff === "DRAW_3_MANA") {
+    showCutin("明治維新！！", "新時代の幕開け！3枚ドロー＆石高＋1！");
+    draw(pi, 3);
+    if (me.deck.length) me.mana.push({ c: me.deck.pop(), tapped: false });
+    addLog("🚂 【一発逆転】山札から3枚引き、石高＋1！");
+  }
+  else if (eff === "HONNOJI" && G.field && G.field.id === "honnoji") {
+    [0, 1].forEach(x => {
+      for (let i = G.p[x].btl.length - 1; i >= 0; i--) {
+        if (G.p[x].btl[i].id === "nobunaga") {
+          G.p[x].grave.push(G.p[x].btl.splice(i, 1)[0]);
+          showCutin("本能寺の変！", "明智光秀が織田信長を討ち取った！");
+          addLog("⚡ 本能寺の変発動！《織田信長》を破壊！");
+        }
+      }
+    });
+  }
+}
+
+// 拡大カードプレビュー更新
+function inspectCard(c) {
+  const box = document.getElementById("zoom-card-box");
+  box.className = `zoom-card civ-${c.civ} type-${c.type}`;
+  document.getElementById("z-cost").textContent = c.cost;
+  document.getElementById("z-name").textContent = c.name;
+  document.getElementById("z-era-civ").textContent = `${ERA_NAMES[c.era]} ／ ${c.civ}`;
+  const tIcon = c.type === "呪文" ? "📜 呪文" : (c.type === "戦場" ? "🏯 戦場" : "⚔️ 武将");
+  document.getElementById("z-type-rar").textContent = `${tIcon} [${c.rar}]`;
+  document.getElementById("z-art").innerHTML = getCardArtSVG(c);
+  document.getElementById("z-abil").textContent = c.abil;
+  document.getElementById("z-kw").textContent = c.kw.length ? "能力: " + c.kw.join("・") : "通常能力";
+  const powEl = document.getElementById("z-pow");
+  if (c.type === "武将") {
+    powEl.style.display = "inline-block";
+    powEl.textContent = "パワー " + getPow(c);
+  } else {
+    powEl.style.display = "none";
+  }
+  document.getElementById("d-hist").textContent = c.hist;
+  const strip = document.getElementById("m-strip-txt");
+  if (strip) {
+    const pStr = c.type === "武将" ? ` / P:${getPow(c)}` : "";
+    strip.textContent = `[${getCost(c)}] ${c.name}${pStr}：${c.abil}`;
+  }
+}
+
+function toggleMobileSide(open) {
+  const side = document.getElementById("side");
+  if (!side) return;
+  if (open) side.classList.add("mobile-open");
+  else side.classList.remove("mobile-open");
+}
+
+function getViewerIdx() {
+  if (!G) return 0;
+  if (G.mode === "local") return G.active;
+  if (G.mode === "online") return mySeat;
+  return 0;
+}
+
+function canControlNow() {
+  if (!G || G.over) return false;
+  if (G.mode === "cpu") return G.active === 0;
+  if (G.mode === "local") return true;
+  if (G.mode === "online") return G.active === mySeat;
+  return false;
+}
+
+function cmdMana() {
+  const meIdx = getViewerIdx();
+  if (!canControlNow() || G.charged || !G.sel || G.sel.z !== "hand") return;
+  const me = G.p[meIdx];
+  const c = me.hand.splice(G.sel.i, 1)[0];
+  me.mana.push({ c, tapped: false });
+  G.charged = true; G.sel = null;
+  addLog(`🌾 ${me.name}が《${c.name}》を石高に置いた（計${me.mana.length}）。`);
+  renderGame();
+  syncOnline();
+}
+
+
+function playCard(pi, c, free = false) {
+  const pl = G.p[pi];
+  if (!free) spendMana(pl, getCost(c, pi));
+  if (c.type === "武将") {
+    c.tapped = false; c.sick = !c.kw.includes("奇襲"); c.bonus = 0; c.extraBreak = false;
+    pl.btl.push(c);
+    addLog(`⚔️ ${pl.name}が武将《${c.name}》を召喚！`);
+    runEffect(pi, c.eff);
+  } else if (c.type === "戦場") {
+    G.field = c;
+    addLog(`🏯 ${pl.name}が戦場《${c.name}》を展開！`);
+  } else {
+    addLog(`📜 ${pl.name}が呪文《${c.name}》を唱えた！`);
+    runEffect(pi, c.eff);
+    pl.grave.push(c);
+  }
+}
+
+function cmdPlay() {
+  const meIdx = getViewerIdx();
+  const me = G.p[meIdx];
+  if (!canControlNow() || !G.sel || G.sel.z !== "hand") return;
+  const c = me.hand[G.sel.i];
+  if (freeMana(me) < getCost(c)) return;
+  me.hand.splice(G.sel.i, 1);
+  G.sel = null;
+  playCard(meIdx, c, false);
+  renderGame();
+  syncOnline();
+}
+
+// プレイヤーの攻撃ボタン：タップされた相手武将が複数いても1体でも、必ず自分で攻撃対象を選択できる
+function cmdAttack() {
+  const meIdx = getViewerIdx();
+  const oppIdx = 1 - meIdx;
+  if (!canControlNow() || !G.sel || G.sel.z !== "btl") return;
+  const bi = G.sel.i;
+  const u = G.p[meIdx].btl[bi];
+  if (!canUnitAttack(u)) return;
+
+  const en = G.p[oppIdx];
+  const tappedTargets = en.btl.map((c, idx) => ({ c, idx })).filter(x => x.c.tapped);
+  const activeGuard = en.btl.find(c => !c.tapped && c.kw.includes("守護"));
+
+  if (tappedTargets.length > 0) {
+    const modal = document.getElementById("target-modal");
+    const list = document.getElementById("t-modal-list");
+    document.getElementById("t-modal-title").textContent = `🎯 《${u.name}》(パワー${getPow(u)}) の攻撃先を選択`;
+    list.innerHTML = "";
+
+    const shBtn = document.createElement("button");
+    shBtn.className = "t-btn shield-opt";
+    const guardNote = activeGuard ? `（※【守護】《${activeGuard.name}》にブロックされます）` : "";
+    shBtn.textContent = en.sh.length > 0
+      ? `🛡️ 相手の城壁（残り${en.sh.length}枚）を攻撃する ${guardNote}`
+      : `💥 相手プレイヤーへダイレクトアタック！ ${guardNote}`;
+    shBtn.onclick = () => {
+      closeTargetModal();
+      executeAttack(meIdx, bi, "SHIELD", -1);
+      G.sel = null;
+      renderGame();
+      syncOnline();
+    };
+    list.appendChild(shBtn);
+
+    tappedTargets.forEach(({ c, idx }) => {
+      const uBtn = document.createElement("button");
+      uBtn.className = "t-btn unit-opt";
+      const tPow = getPow(c);
+      const aPow = getPow(u);
+      const judge = aPow > tPow ? "【勝利撃破】" : (aPow < tPow ? "【返り討ち注意】" : "【相打ち】");
+      uBtn.textContent = `⚔️ タップ中の《${c.name}》(パワー${tPow}) を攻撃 ${judge}`;
+      uBtn.onclick = () => {
+        closeTargetModal();
+        executeAttack(meIdx, bi, "UNIT", idx);
+        G.sel = null;
+        renderGame();
+        syncOnline();
+      };
+      list.appendChild(uBtn);
+    });
+
+    modal.style.display = "flex";
+  } else {
+    executeAttack(meIdx, bi, "SHIELD", -1);
+    G.sel = null;
+    renderGame();
+    syncOnline();
+  }
+}
+
+function closeTargetModal() {
+  document.getElementById("target-modal").style.display = "none";
+}
+
+function openGraveModal(relSide) {
+  if (!G) return;
+  const meIdx = getViewerIdx();
+  const pi = relSide === 0 ? meIdx : (1 - meIdx);
+  const pl = G.p[pi];
+  document.getElementById("g-modal-title").textContent = `🪦 ${pl.name}の墓地一覧（全${pl.grave.length}枚）`;
+  const list = document.getElementById("g-modal-list");
+  list.innerHTML = "";
+  if (pl.grave.length === 0) {
+    list.innerHTML = '<div style="color:#a8a29e; font-size:0.85rem; grid-column:1/-1; text-align:center; padding:30px 0;">墓地にカードはありません。</div>';
+  } else {
+    pl.grave.forEach(c => {
+      const w = document.createElement("div");
+      w.innerHTML = cardHTML(c, c.cost, c.pow);
+      w.firstChild.onclick = () => inspectCard(c);
+      list.appendChild(w.firstChild);
+    });
+  }
+  document.getElementById("grave-modal").style.display = "flex";
+}
+
+function closeGraveModal() {
+  document.getElementById("grave-modal").style.display = "none";
+}
+
+function executeAttack(pi, bi, mode, targetUnitIdx) {
+  const opp = 1 - pi, me = G.p[pi], en = G.p[opp];
+  const atk = me.btl[bi];
+  atk.tapped = true;
+  const aPow = getPow(atk);
+  addLog(`⚔️ ${me.name}の《${atk.name}》(${aPow})が攻撃！`);
+
+  // 1. 相手がタップ中の武将を直接指定して攻撃した場合
+  if (mode === "UNIT" && targetUnitIdx >= 0 && en.btl[targetUnitIdx]) {
+    addLog(`🎯 タップ中の《${en.btl[targetUnitIdx].name}》へ攻撃！`);
+    return battleUnits(pi, bi, opp, targetUnitIdx);
+  }
+
+  // 2. 城壁（プレイヤー）への攻撃時は、相手の【守護】持ちがブロック可能
+  const blkIdx = en.btl.findIndex(c => !c.tapped && c.kw.includes("守護"));
+  if (blkIdx !== -1) {
+    const blk = en.btl[blkIdx]; blk.tapped = true;
+    addLog(`🛡️ 相手《${blk.name}》が【守護】ブロック！`);
+    return battleUnits(pi, bi, opp, blkIdx);
+  }
+
+  // 3. 城壁ブレイクまたはダイレクトアタック
+  if (en.sh.length > 0) {
+    const isW = atk.kw.includes("Wブレイカー") || atk.extraBreak;
+    const cnt = isW ? Math.min(2, en.sh.length) : 1;
+    showCutin(cnt === 2 ? "W・BREAKER!!" : "SHIELD BREAK!!", `${atk.name}が城壁を${cnt}枚破壊！`);
+    addLog(`💥 城壁を${cnt}枚ブレイク！`);
+    for (let i = 0; i < cnt; i++) {
+      if (!en.sh.length) break;
+      const sc = en.sh.pop();
+      if (sc.kw.includes("伏兵")) {
+        addLog(`⚡ 伏兵発動！《${sc.name}》が飛び出した！`);
+        playCard(opp, sc, true);
+      } else {
+        en.hand.push(sc);
+      }
+    }
+  } else {
+    finishGame(pi, `${me.name}の《${atk.name}》がダイレクトアタック！`);
+  }
+}
+
+function battleUnits(p1, i1, p2, i2) {
+  const c1 = G.p[p1].btl[i1], c2 = G.p[p2].btl[i2];
+  const w1 = getPow(c1), w2 = getPow(c2);
+  if (w1 > w2) { G.p[p2].grave.push(G.p[p2].btl.splice(i2, 1)[0]); addLog(`💥 《${c2.name}》を撃破！`); }
+  else if (w1 < w2) { G.p[p1].grave.push(G.p[p1].btl.splice(i1, 1)[0]); addLog(`💀 《${c1.name}》が返り討ちに…`); }
+  else { G.p[p2].grave.push(G.p[p2].btl.splice(i2, 1)[0]); G.p[p1].grave.push(G.p[p1].btl.splice(i1, 1)[0]); addLog("⚔️ 相打ち！"); }
+}
+
+function cmdEndTurn() {
+  if (!canControlNow()) return;
+  const curIdx = G.active;
+  const nextIdx = 1 - curIdx;
+  G.sel = null;
+  G.p[curIdx].btl.forEach(c => { c.bonus = 0; c.extraBreak = false; c.canShugoAtk = false; });
+  G.active = nextIdx;
+  if (nextIdx === 0) G.turn++;
+  G.charged = false;
+
+  G.p[curIdx].tax = 0;
+  const nxt = G.p[nextIdx];
+  nxt.mana.forEach(m => m.tapped = false);
+  nxt.btl.forEach(c => {
+    if (c.frozen) { c.frozen = false; c.tapped = true; }
+    else { c.tapped = false; }
+    c.sick = false; c.bonus = 0; c.extraBreak = false; c.canShugoAtk = false;
+  });
+  addLog(`--- ターン${G.turn}：${nxt.name}のターン ---`);
+  draw(nextIdx, 1);
+
+  if (G.mode === "cpu") {
+    renderGame();
+    setTimeout(cpuAI, 500);
+  } else if (G.mode === "local") {
+    // 同じPC対戦：次のプレイヤーに手札が見えないよう交代幕を表示
+    document.getElementById("pass-title").textContent = `🔄 ${nxt.name}のターンです`;
+    document.getElementById("pass-desc").textContent = `${G.p[curIdx].name}は画面を離れ、${nxt.name}に交代してください。（ボタンを押すと手札が表示されます）`;
+    document.getElementById("pass-modal").style.display = "flex";
+  } else if (G.mode === "online") {
+    renderGame();
+    syncOnline();
+  }
+}
+
+function confirmPassTurn() {
+  document.getElementById("pass-modal").style.display = "none";
+  renderGame();
+}
+
+function cpuAI() {
+  if (G.over) return;
+  const cpu = G.p[1];
+  if (cpu.hand.length && cpu.mana.length < 10) {
+    cpu.hand.sort((a, b) => b.cost - a.cost);
+    cpu.mana.push({ c: cpu.hand.shift(), tapped: false });
+  }
+  let loop = true;
+  while (loop) {
+    loop = false;
+    cpu.hand.sort((a, b) => b.cost - a.cost);
+    for (let i = 0; i < cpu.hand.length; i++) {
+      const c = cpu.hand[i];
+      if (getCost(c, 1) <= freeMana(cpu)) {
+        if (c.type === "戦場" && G.field && G.field.id === c.id) continue;
+        // 全体破壊呪文は自分の場が優勢な時は温存
+        if (c.eff === "WRATH_ALL" && cpu.btl.length >= G.p[0].btl.length) continue;
+        cpu.hand.splice(i, 1);
+        playCard(1, c, false);
+        loop = true;
+        break;
+      }
+    }
+  }
+  for (let i = 0; i < cpu.btl.length; i++) {
+    if (G.over) break;
+    const atk = cpu.btl[i];
+    if (canUnitAttack(atk)) {
+      const tapIdx = G.p[0].btl.findIndex(c => c.tapped && getPow(c) < getPow(atk));
+      if (tapIdx !== -1 && G.p[0].sh.length > 0) {
+        executeAttack(1, i, "UNIT", tapIdx);
+      } else {
+        executeAttack(1, i, "SHIELD", -1);
+      }
+    }
+  }
+  if (!G.over) {
+    G.active = 0; G.turn++; G.charged = false;
+    G.p[1].tax = 0;
+    const me = G.p[0];
+    me.mana.forEach(m => m.tapped = false);
+    me.btl.forEach(c => {
+      if (c.frozen) { c.frozen = false; c.tapped = true; }
+      else { c.tapped = false; }
+      c.sick = false; c.bonus = 0; c.extraBreak = false; c.canShugoAtk = false;
+    });
+    addLog(`--- ターン${G.turn}：あなたのターン ---`);
+    draw(0, 1);
+    renderGame();
+  } else {
+    renderGame();
+  }
+}
+
+function showResultModal(winIdx, reason) {
+  const meIdx = getViewerIdx();
+  const isWin = (G.mode === "local") ? true : (winIdx === meIdx);
+  document.getElementById("res-title").textContent = (G.mode === "local")
+    ? `🏆 ${G.p[winIdx].name}の勝利！`
+    : (isWin ? "🏆 勝利！（VICTORY）" : "💀 敗北…（DEFEAT）");
+  document.getElementById("res-reason").textContent = `${reason}（勝者：${G.p[winIdx].name}）`;
+  const rematchBtn = document.getElementById("res-rematch-btn");
+  if (G.mode === "online" && mySeat !== 0) {
+    rematchBtn.textContent = "🔄 ホストの再戦開始を待つ（またはメニューへ）";
+    rematchBtn.disabled = true;
+    rematchBtn.style.opacity = "0.55";
+  } else {
+    rematchBtn.textContent = "🔄 同じ設定でもう一度遊ぶ";
+    rematchBtn.disabled = false;
+    rematchBtn.style.opacity = "1";
+  }
+  document.getElementById("result-modal").style.display = "flex";
+}
+
+function rematchBattle() {
+  document.getElementById("result-modal").style.display = "none";
+  if (G && G.mode === "online" && onlineReadyData && onlineReadyData.isHost && onlineReadyData.oppDeckIds) {
+    initOnlineMatch(onlineReadyData.myDeckIds, onlineReadyData.oppDeckIds);
+  } else {
+    startBattle();
+  }
+}
+
+function confirmReturnToMenu() {
+  if (G && !G.over) {
+    if (!confirm("現在の合戦を中断してメニュー画面に戻りますか？")) return;
+  }
+  returnToMenu(false);
+}
+
+function returnToMenu(keepConnection = false) {
+  document.getElementById("result-modal").style.display = "none";
+  document.getElementById("target-modal").style.display = "none";
+  document.getElementById("grave-modal").style.display = "none";
+  document.getElementById("pass-modal").style.display = "none";
+  toggleMobileSide(false);
+  if (!keepConnection) {
+    if (helloTimer) { clearInterval(helloTimer); helloTimer = null; }
+    if (relayPollTimer) { clearInterval(relayPollTimer); relayPollTimer = null; }
+    if (conn && conn.close) { try { conn.close(); } catch(e) {} }
+    if (rawPc) { try { rawPc.close(); } catch(e) {} rawPc = null; }
+    if (peer) { try { peer.destroy(); } catch(e) {} peer = null; }
+    onlineReadyData = null;
+    onModeChange();
+  }
+  G = null;
+  document.getElementById("game-screen").style.display = "none";
+  document.getElementById("home-screen").style.display = "flex";
+}
+
+function finishGame(winIdx, reason) {
+  if (G.over) return;
+  G.over = true;
+  G.winnerIdx = winIdx;
+  const meIdx = getViewerIdx();
+  if (winIdx === meIdx) {
+    save.wins = (save.wins || 0) + 1;
+    writeSave();
+  }
+  const cTitle = (G.mode === "local") ? "VICTORY!!" : (winIdx === meIdx ? "VICTORY!!" : "DEFEAT...");
+  const cSub = `${G.p[winIdx].name}の勝利！`;
+  showCutin(cTitle, cSub);
+  syncOnline({ t: cTitle, s: cSub }, reason);
+  setTimeout(() => {
+    showResultModal(winIdx, reason);
+  }, 850);
+}
+
+// ==========================================
+// 5. 高速画面描画
+// ==========================================
+function renderGame() {
+  const meIdx = getViewerIdx();
+  const oppIdx = 1 - meIdx;
+  const me = G.p[meIdx], op = G.p[oppIdx], myT = canControlNow();
+
+  const statusTag = G.mode === "online"
+    ? (myT ? '<span class="net-badge" style="background:#15803d;border-color:#4ade80;color:#fff;">🟢 あなたのターン</span>' : '<span class="net-badge">⏳ 相手の操作待ち...</span>')
+    : (G.mode === "local" ? '<span class="net-badge" style="background:#78350f;border-color:#facc15;color:#fef08a;">🖥️ 同じPC対戦中</span>' : '');
+
+  document.getElementById("opp-title").textContent = `相手（${op.name}）`;
+  document.getElementById("self-title").innerHTML = `${me.name} ${statusTag}`;
+
+  document.getElementById("o-deck").textContent = op.deck.length;
+  document.getElementById("o-hand").textContent = op.hand.length;
+  document.getElementById("o-grave").textContent = op.grave.length;
+  document.getElementById("s-deck").textContent = me.deck.length;
+  document.getElementById("s-hand-cnt").textContent = me.hand.length;
+  document.getElementById("s-grave").textContent = me.grave.length;
+  document.getElementById("ui-turn").textContent = G.turn;
+
+  document.getElementById("ui-field-name").textContent = G.field ? G.field.name : "なし";
+  document.getElementById("ui-field-desc").textContent = G.field ? G.field.abil : "戦場カードで全体効果";
+
+  ["o-shields", "s-shields"].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    const cnt = G.p[idx === 0 ? oppIdx : meIdx].sh.length;
+    el.innerHTML = cnt ? Array(cnt).fill('<div class="sh-icon">✦</div>').join("") : '<span style="color:#f87171;font-size:0.7rem;">城壁0</span>';
+  });
+
+  [["o-mana","o-mana-txt",op],["s-mana","s-mana-txt",me]].forEach(([lid, tid, pl]) => {
+    document.getElementById(tid).textContent = `${freeMana(pl)} / ${pl.mana.length}`;
+    const el = document.getElementById(lid);
+    el.innerHTML = "";
+    pl.mana.forEach(m => {
+      const sp = document.createElement("span");
+      sp.className = "m-chip" + (m.tapped ? " tapped" : "");
+      sp.textContent = m.c.name;
+      sp.onclick = () => inspectCard(m.c);
+      el.appendChild(sp);
+    });
+  });
+
+  const ob = document.getElementById("o-battle"); ob.innerHTML = "";
+  op.btl.forEach((c, idx) => {
+    const w = document.createElement("div");
+    w.innerHTML = cardHTML(c, c.cost, getPow(c), false, (c.tapped?"tapped ":"") + (c.sick?"sick":""));
+    w.firstChild.onclick = () => {
+      inspectCard(c);
+      if (myT && G.sel && G.sel.z === "btl") {
+        const atkU = me.btl[G.sel.i];
+        if (canUnitAttack(atkU) && c.tapped) {
+          if (confirm(`《${atkU.name}》(P:${getPow(atkU)}) で、タップ中の《${c.name}》(P:${getPow(c)}) に攻撃しますか？`)) {
+            executeAttack(meIdx, G.sel.i, "UNIT", idx);
+            G.sel = null;
+            renderGame();
+            syncOnline();
+          }
+        }
+      }
+    };
+    ob.appendChild(w.firstChild);
+  });
+
+  const sb = document.getElementById("s-battle"); sb.innerHTML = "";
+  me.btl.forEach((c, i) => {
+    const sel = myT && G.sel && G.sel.z === "btl" && G.sel.i === i;
+    const w = document.createElement("div");
+    w.innerHTML = cardHTML(c, c.cost, getPow(c), sel, (c.tapped?"tapped ":"") + (c.sick?"sick":""));
+    w.firstChild.onclick = () => { if(myT){ G.sel = { z: "btl", i }; inspectCard(c); renderGame(); } };
+    sb.appendChild(w.firstChild);
+  });
+
+  const sh = document.getElementById("s-hand"); sh.innerHTML = "";
+  me.hand.forEach((c, i) => {
+    const sel = myT && G.sel && G.sel.z === "hand" && G.sel.i === i;
+    const w = document.createElement("div");
+    w.innerHTML = cardHTML(c, getCost(c), c.pow, sel);
+    w.firstChild.onclick = () => { if(myT){ G.sel = { z: "hand", i }; inspectCard(c); renderGame(); } };
+    sh.appendChild(w.firstChild);
+  });
+
+  const bMana = document.getElementById("btn-mana");
+  const bPlay = document.getElementById("btn-play");
+  const bAtk = document.getElementById("btn-atk");
+  const disMana = !(myT && !G.charged && G.sel && G.sel.z === "hand");
+  const disPlay = !(myT && G.sel && G.sel.z === "hand" && freeMana(me) >= getCost(me.hand[G.sel.i]));
+  const disAtk  = !(myT && G.sel && G.sel.z === "btl" && canUnitAttack(me.btl[G.sel.i]));
+  const disEnd  = !myT;
+
+  bMana.disabled = disMana;
+  bPlay.disabled = disPlay;
+  bAtk.disabled = disAtk;
+  document.getElementById("btn-end").disabled = disEnd;
+
+  // スマホ用下部バーのボタン状態も同期
+  const mMana = document.getElementById("m-btn-mana");
+  if (mMana) {
+    mMana.disabled = disMana;
+    document.getElementById("m-btn-play").disabled = disPlay;
+    document.getElementById("m-btn-atk").disabled = disAtk;
+    document.getElementById("m-btn-end").disabled = disEnd;
+  }
+}
+
+// ==========================================
+// PC向けキーボードショートカット対応
+// ==========================================
+document.addEventListener("keydown", (e) => {
+  if (!G || document.getElementById("game-screen").style.display !== "flex") return;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (!canControlNow()) return;
+
+  const meIdx = getViewerIdx();
+  const me = G.p[meIdx];
+
+  // 数字キー 1〜9 で手札を選択
+  if (e.key >= "1" && e.key <= "9") {
+    const idx = parseInt(e.key, 10) - 1;
+    if (idx < me.hand.length) {
+      G.sel = { z: "hand", i: idx };
+      inspectCard(me.hand[idx]);
+      renderGame();
+    }
+  } else if (e.key === "Escape") {
+    G.sel = null;
+    closeTargetModal();
+    closeGraveModal();
+    renderGame();
+  } else if (e.key === "m" || e.key === "M") {
+    if (!document.getElementById("btn-mana").disabled) cmdMana();
+  } else if (e.key === "Enter" || e.key === " ") {
+    if (document.getElementById("target-modal").style.display === "flex") return;
+    e.preventDefault();
+    if (!document.getElementById("btn-play").disabled) cmdPlay();
+    else if (!document.getElementById("btn-atk").disabled) cmdAttack();
+  } else if (e.key === "e" || e.key === "E") {
+    cmdEndTurn();
+  }
+});
+
+loadSave();
+</script>
+</body>
+</html>
